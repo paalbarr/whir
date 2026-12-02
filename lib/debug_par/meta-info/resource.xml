@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?> 
+<!DOCTYPE par
+    PUBLIC "-//DTD PHP Aplication Resource 0.1//EN"
+    "http://php4e.codeman.cl/dtd/par_metaInfo.dtd">
+<par>
+	<name>debug_par</name>
+	<version>0.1</version>
+	<comment>This package permit to debug the project</comment>
+	<package>
+		<name>class_DumpDebug</name>
+		<version>0.1</version>	
+		<author>Pablo Albarran</author>
+		<email>pcesar@codeman.cl</email>
+	</package>				
+</par>

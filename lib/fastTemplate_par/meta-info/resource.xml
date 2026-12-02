@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?> 
+<!DOCTYPE par
+    PUBLIC "-//DTD PHP Aplication Resource 0.1//EN"
+    "http://php4e.codeman.cl/dtd/par_metaInfo.dtd">
+<par>
+	<name>fastTemplate_par</name>
+	<version>0.1</version>
+	<comment>This package include fastTemplate class</comment>
+	<package>
+		<name>class_FastTemplate</name>
+		<version>0.1</version>	
+		<packer>Pablo Albarran</packer>
+		<email>pcesar@codeman.cl</email>
+	</package>				
+</par>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?> 
+<!DOCTYPE restriction
+    PUBLIC "-//DTD PHP Aplication Resource 0.1//EN"
+    "http://php4e.codeman.cl/dtd/onion/restriction.dtd">
+<set>
+	<comment>This XML contain the restrictions information</comment>
+	<version>0.1</version>
+	<date>2007/15/05</date>	
+</set>

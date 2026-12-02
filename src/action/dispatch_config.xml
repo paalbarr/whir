@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?> 
+<actionSet>    
+	<!-- Begin config -->
+	<defaultAction>home</defaultAction>
+	<!-- true, false -->	
+	<withOnion>false</withOnion>	
+	<!-- End config -->	
+	
+	<!-- Begin, do not edit! -->
+	<action id="logIn" class="src.form.class_LogInForm" className="LogInForm" method="showForm" forward=""></action>
+	<action id="userValidate" class="src.form.class_LogInForm" className="LogInForm" method="validateUser" forward=""></action>
+	<action id="logInNone" class="src.form.class_LogInForm" className="LogInForm" method="none" forward=""></action>
+	<action id="loadObx" class="lib.paintFace_par.src.class_PaintFace" className="PaintFace" method="loadObx" forward=""></action>
+	<action id="home" class="src.form.class_HomeForm" className="HomeForm" method="showPage" forward=""></action>		
+	<!-- End, do not edit! -->
+	<!-- Normal -->
+	
+	<!-- Other -->
+		
+</actionSet>	
+

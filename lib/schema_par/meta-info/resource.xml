@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?> 
+<!DOCTYPE par
+    PUBLIC "-//DTD PHP Aplication Resource 0.1//EN"
+    "http://php4e.codeman.cl/dtd/par_metaInfo.dtd">
+<par>
+	<name>schema_par</name>
+	<version>0.1</version>
+	<comment>Schema</comment>
+	<package>
+		<name>class_Schema</name>
+		<version>0.1</version>	
+		<author>Pablo Albarran</author>
+		<email>pcesar@codeman.cl</email>
+	</package>		
+</par>
