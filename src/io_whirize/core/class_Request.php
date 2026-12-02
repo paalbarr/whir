@@ -1,17 +1,17 @@
 <?php
-include_once ("phar://./lib/whir.phar/src/io_whirize/core/interface/class_Request.php");
+include_once (WHIR."/src/io_whirize/core/interface/class_Request.php");
 
 /**
  * Request
- * 
+ *
  * Simple implementacion de Request basada en cURL
- *  
+ *
  * @license http://www.gnu.org/licenses/gpl.html GPL3
- * @author Pablo Albarran <palbarran@codeman.cl>  
+ * @author Pablo Albarran <palbarran@codeman.cl>
  * @version 0.2
  */
 class Request implements _Request_{
-	
+
 	private $address;
 	private $userAgent = 'Mozilla/5.0 (compatible; PHP Request library)';
 	private $connectTimeout = 10;
@@ -27,25 +27,26 @@ class Request implements _Request_{
 	private $responseHeader;
 	private $httpCode;
 	private $error;
-	
+	private $headers;
+
 	/**
 	 * El contructor acepta como parametro del tipo URL que se asignará al atributo $address.
 	 * Parametro de caracterer opcional.
 	 */
 	function __construct($address = "") {
-		
+
 		if (!isset($address)) {
 			throw new Exception("Error: Address not provided.");
 		}
 		$this->address = $address;
-	
+
 		return TRUE;
 	}
-	
+
 	function __destruct() {
 		return TRUE;
-	}	
-	
+	}
+
 	/**
 	 * Modifica el valor address dispuesto en el objeto Request
 	 *
@@ -60,8 +61,8 @@ class Request implements _Request_{
 	 *
 	 * @access public
 	 * @param $address
-	 * @return void	 
-	 */	
+	 * @return void
+	 */
 	public function setAddress($address) {
 		$this->address = $address;
 	}
@@ -81,11 +82,11 @@ class Request implements _Request_{
 	 * @access public
 	 * @param $address $password
 	 * @return void
-	 */	
+	 */
 	public function setBasicAuthCredentials($username, $password) {
 		$this->userpwd = $username . ':' . $password;
 	}
-	
+
 	/**
 	 * Habilita el uso de cookies registrando el path de almacenamiento
 	 *
@@ -101,12 +102,12 @@ class Request implements _Request_{
 	 * @access public
 	 * @param $cookie_path
 	 * @return void
-	 */	
+	 */
 	public function enableCookies($cookie_path) {
 		$this->cookiesEnabled = TRUE;
 		$this->cookiePath = $cookie_path;
 	}
-	
+
 	/**
 	 * Deshabilita el uso de cookies, elimina el path de almacenamiento
 	 *
@@ -121,12 +122,12 @@ class Request implements _Request_{
 	 *
 	 * @access public
 	 * @return void
-	 */	
+	 */
 	public function disableCookies() {
 		$this->cookiesEnabled = FALSE;
 		$this->cookiePath = '';
 	}
-	
+
 	/**
 	 * Habilita el uso de ssl para invocaciones HTTP
 	 *
@@ -141,11 +142,11 @@ class Request implements _Request_{
 	 *
 	 * @access public
 	 * @return void
-	 */	
+	 */
 	public function enableSSL() {
 		$this->ssl = TRUE;
 	}
-	
+
 	/**
 	 * Deshabilita el uso de ssl para invocaciones HTTP
 	 *
@@ -160,15 +161,15 @@ class Request implements _Request_{
 	 *
 	 * @access public
 	 * @return void
-	 */	
+	 */
 	public function disableSSL() {
 		$this->ssl = FALSE;
 	}
-	
+
 	/**
 	 * Modifica el tiempo de espera para peticiones HTTP, parametro opcional, por defecto
 	 * en 15 milisegundos
-	 * 
+	 *
 	 * Ejemplo:
 	 * <code>
 	 * <?php
@@ -181,11 +182,11 @@ class Request implements _Request_{
 	 * @access public
 	 * @param $timeout
 	 * @return void
-	 */	
+	 */
 	public function setTimeout($timeout = 15) {
 		$this->timeout = $timeout;
 	}
-	
+
 	/**
 	 * Proporciona el valor actual registrado para tiempo de espera en peticiones HTTP
 	 *
@@ -200,11 +201,11 @@ class Request implements _Request_{
 	 *
 	 * @access public
 	 * @return integer
-	 */	
+	 */
 	public function getTimeout() {
 		return $this->timeout;
 	}
-	
+
 	/**
 	 * Modifica el tiempo de conexion para peticiones HTTP, parametro opcional, por defecto
 	 * en 10 milisegundos
@@ -221,11 +222,11 @@ class Request implements _Request_{
 	 * @access public
 	 * @param $connectTimeout
 	 * @return void
-	 */	
+	 */
 	public function setConnectTimeout($connectTimeout = 10) {
 		$this->connectTimeout = $connectTimeout;
 	}
-	
+
 	/**
 	 * Proporciona el valor actual registrado para tiempo de conexion en peticiones HTTP
 	 *
@@ -240,11 +241,11 @@ class Request implements _Request_{
 	 *
 	 * @access public
 	 * @return integer
-	 */	
+	 */
 	public function getConnectTimeout() {
 		return $this->connectTimeout;
 	}
-	
+
 	/**
 	 * Modifica el tipo de petición HTTP (POST, GET, PUT, etc)
 	 *
@@ -260,14 +261,14 @@ class Request implements _Request_{
 	 * @access public
 	 * @param $type
 	 * @return void
-	 */	
+	 */
 	public function setRequestType($type) {
 		$this->requestType = $type;
 	}
-	
+
 	/**
 	 * Registra los valores que serán enviados en petición HTTP mediante Query-String
-	 * 
+	 *
 	 * Ejemplo:
 	 * <code>
 	 * <?php
@@ -281,11 +282,32 @@ class Request implements _Request_{
 	 * @access public
 	 * @param $fields
 	 * @return void
-	 */	
+	 */
 	public function setPostFields($fields = array()) {
 		$this->postFields = $fields;
 	}
-	
+
+	/**
+	 * Registra los valores de cabecera en petición HTTP mediante un arreglo simple
+	 *
+	 * Ejemplo:
+	 * <code>
+	 * <?php
+	 * $Request = new Request("https://myurl.io");
+	 * $_headers = array("Authorization: FFG12RGG432FKMM4422LL9");
+	 * $Request->setHeaders($_data);
+	 * print_r($Request);
+	 * ?>
+	 * </code>
+	 *
+	 * @access public
+	 * @param $fields
+	 * @return void
+	 */
+	public function setHeaders($fields = array()) {
+		$this->headers = $fields;
+	}
+
 	/**
 	 * Devuelve el body capturado como retorno a la petición HTTP ejecutada
 	 *
@@ -293,6 +315,7 @@ class Request implements _Request_{
 	 * <code>
 	 * <?php
 	 * $Request = new Request("https://myurl.io");
+	 * $Request->execute();
 	 * $response = $Request->getResponse();
 	 * print_r($response);
 	 * ?>
@@ -300,11 +323,11 @@ class Request implements _Request_{
 	 *
 	 * @access public
 	 * @return string
-	 */	
+	 */
 	public function getResponse() {
 		return $this->responseBody;
 	}
-	
+
 	/**
 	 * Devuelve la cabecera capturada como retorno a la petición HTTP ejecutada
 	 *
@@ -319,11 +342,11 @@ class Request implements _Request_{
 	 *
 	 * @access public
 	 * @return string
-	 */	
+	 */
 	public function getHeader() {
 		return $this->responseHeader;
 	}
-	
+
 	/**
 	 * Proporciona el HTTP status enviado dentro del response recepcionado basado en codigos w3c
 	 * http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html
@@ -340,11 +363,11 @@ class Request implements _Request_{
 	 *
 	 * @access public
 	 * @return integer
-	 */	
+	 */
 	public function getHttpCode() {
 		return $this->httpCode;
 	}
-	
+
 	/**
 	 * Devuelve el valor en milisegundos del tiempo que demora en ejecutar una petición HTTP
 	 *
@@ -360,11 +383,11 @@ class Request implements _Request_{
 	 *
 	 * @access public
 	 * @return integer
-	 */	
+	 */
 	public function getLatency() {
 		return $this->latency;
 	}
-	
+
 	/**
 	 * Devuelve cualquier error sucedido durante la ejecución cURL de la petición HTTP
 	 *
@@ -380,11 +403,11 @@ class Request implements _Request_{
 	 *
 	 * @access public
 	 * @return integer
-	 */	
+	 */
 	public function getError() {
 		return $this->error;
 	}
-	
+
 	/**
 	 * Verifica si la respuesta HTTP resultante de la petición corresponde a un valor 200 OK
 	 *
@@ -401,7 +424,7 @@ class Request implements _Request_{
 	 * @access public
 	 * @param $content
 	 * @return boolean
-	 */	
+	 */
 	public function checkResponseForContent($content = '') {
 		if ($this->httpCode == 200 && !empty($this->responseBody)) {
 			if (strpos($this->responseBody, $content) !== FALSE) {
@@ -410,7 +433,7 @@ class Request implements _Request_{
 		}
 		return FALSE;
 	}
-	
+
 	/**
 	 * Ejecuta una petición HTTP mediante una invocación cURL
 	 *
@@ -425,11 +448,11 @@ class Request implements _Request_{
 	 *
 	 * @access public
 	 * @return void
-	 */	
+	 */
 	public function execute() {
 		// Set a default latency value.
 		$latency = 0;
-	
+
 		// Set up cURL options.
 		$ch = curl_init();
 		// If there are basic authentication credentials, use them.
@@ -463,26 +486,27 @@ class Request implements _Request_{
 		curl_setopt($ch, CURLOPT_USERAGENT, $this->userAgent);
 		// Output the header in the response.
 		curl_setopt($ch, CURLOPT_HEADER, TRUE);
+		curl_setopt ($ch, CURLOPT_HTTPHEADER, $this->headers);
 		$response = curl_exec($ch);
 		$error = curl_error($ch);
 		$http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
 		$header_size = curl_getinfo($ch, CURLINFO_HEADER_SIZE);
 		$time = curl_getinfo($ch, CURLINFO_TOTAL_TIME);
 		curl_close($ch);
-	
+
 		// Set the header, response, error and http code.
 		$this->responseHeader = substr($response, 0, $header_size);
 		$this->responseBody = substr($response, $header_size);
 		$this->error = $error;
 		$this->httpCode = $http_code;
-	
+
 		// Convert the latency to ms.
 		$this->latency = round($time * 1000);
-	}	
+	}
 
 	/**
 	 * Devuelve método CRUD asociado a metodo de invocacion HTTP de REST dada una peticion en curso.
-	 * 
+	 *
 	 * Ejemplo:
 	 * <code>
 	 * <?php
@@ -491,9 +515,9 @@ class Request implements _Request_{
 	 * print_r($method);
 	 * ?>
 	 * </code>
-	 * 
+	 *
 	 * @access public
-	 * @return string	  
+	 * @return string
 	 */
 	public function getRestfulMethod() {
 		$method = null;
@@ -501,29 +525,29 @@ class Request implements _Request_{
 			case 'GET':
 				$method = 'get';
 				break;
-				
+
 			case 'POST':
 				$method = 'set';
 				break;
-				
+
 			case 'PUT':
 				$method = 'update';
 				break;
-				
+
 			case 'DELETE':
 				$method = 'delete';
 				break;
-				
+
 			default:
 				$method = 'error';
-				break;					
-			
+				break;
+
 		}
-		
+
 		return $method;
-		
+
 	}
-	
+
 	/**
 	 * Devuelve IP asociada a petición REQUEST invocada por cliente
 	 *
@@ -538,7 +562,7 @@ class Request implements _Request_{
 	 *
 	 * @access public
 	 * @return string
-	 */	
+	 */
 	public function getIp(){
 		if ( isset ( $_SERVER ['HTTP_X_FORWARDED_FOR'] ) ) {
 			$ip = $_SERVER['HTTP_X_FORWARDED_FOR'];
@@ -550,6 +574,6 @@ class Request implements _Request_{
 			$ip = "UNKNOWN";
 		}
 		return $ip;
-	}	
+	}
 }
 ?>

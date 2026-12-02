@@ -1,8 +1,8 @@
 <?php
-include_once("phar://./lib/whir.phar/src/io_whirize/core/interface/class_Dispatcher.php");
-include_once("phar://./lib/whir.phar/src/io_whirize/core/class_Whir.php");
-include_once("phar://./lib/whir.phar/src/io_whirize/core/class_Filter.php");
-include_once("phar://./lib/whir.phar/src/io_whirize/core/class_Onion.php");
+include_once(WHIR."/src/io_whirize/core/interface/class_Dispatcher.php");
+include_once(WHIR."/src/io_whirize/core/class_Whir.php");
+include_once(WHIR."/src/io_whirize/core/class_Filter.php");
+include_once(WHIR."/src/io_whirize/core/class_Onion.php");
 
 /**
  * Dispatcher

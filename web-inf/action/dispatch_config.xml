@@ -1,20 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?> 
 <actionSet>    
 	<!-- Begin base configuration -->
-	<!-- Here you to indicate what is the default action -->
+	<!-- Here you to indicate the default action -->
 	<defaultAction>home</defaultAction>
-	
 	<!-- true, false -->	
 	<withOnion>true</withOnion>	
-	<!-- End base configuration -->
 	<!-- Here you must indicate the action id he used onions to show an authorization error -->
 	<authorizationAction>home</authorizationAction>
 	<!-- Write a generic message for authorization error -->
 	<authorizationError>No tiene permisos para acceder a esta opción</authorizationError>
 	<!-- Indicate the relative location of the authentication form -->
-	<authenticationForm>./login</authenticationForm>
-	<!-- End onion configuration -->		
-	
+	<authenticationForm>./login</authenticationForm>		
 	<!-- Begin action -->
 	<action id="home" class="src.cl_codeman_example.form.class_HomeForm" className="HomeForm" method="showPage" forward=""></action>		
 	<!-- End action -->

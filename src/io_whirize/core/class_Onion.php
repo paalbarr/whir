@@ -1,6 +1,6 @@
 <?php
-include_once ("phar://./lib/whir.phar/src/io_whirize/core/interface/class_Onion.php");
-include_once ("phar://./lib/whir.phar/src/io_whirize/helper/class_XmlToArray.php");
+include_once (WHIR."/src/io_whirize/core/interface/class_Onion.php");
+include_once (WHIR."/src/io_whirize/helper/class_XmlToArray.php");
 
 /**
  * Onion

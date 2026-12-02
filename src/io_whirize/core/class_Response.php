@@ -1,5 +1,5 @@
 <?php
-include_once ("phar://./lib/whir.phar/src/io_whirize/core/interface/class_Response.php");
+include_once (WHIR."/src/io_whirize/core/interface/class_Response.php");
 
 /**
  * Response

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<conf>
+	<!-- print, file, gelf -->
+	<mode>file</mode>
+	<!-- if the type is file -->
+	<path>./my.log</path>
+	<!-- if the type is gelf in udp mode -->
+	<transport>{"host":"myhost","port":"myport","options":[ "option1", "option2", "optionN"]}</transport>
+	<status>on</status>
+	<!-- info, error, debug, warning or alle -->
+	<level>all</level>
+	<!-- supported variables: date,class,message,level -->
+	<template>date {class} [level] message</template>
+</conf>
