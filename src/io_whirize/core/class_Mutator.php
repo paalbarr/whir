@@ -1,7 +1,8 @@
 <?php
-include_once ("./interface/class_Mutator.php");
-include_once "phar://./lib/whir.phar/src/io_whir/helper/class_XmlToArray.php";
-include_once "phar://./lib/whir.phar/src/io_whir/core/class_Annotations.php";
+include_once ("phar://./lib/whir.phar/src/io_whirize/core/interface/class_Mutator.php");
+include_once ("phar://./lib/whir.phar/src/io_whirize/helper/class_XmlToArray.php");
+include_once ("phar://./lib/whir.phar/src/io_whirize/core/class_Annotations.php");
+include_once ("phar://./lib/whir.phar/src/io_whirize/localization/class_RUT.php");
 
 /**
  * Mutator

@@ -1,33 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE manifest PUBLIC "-//DTD PHP Aplication Resource 0.1//EN" "http://php4e.codeman.cl/dtd/manifest_metaInfo.dtd">
 <manifest>
 	<!-- Begin application description, you can modify according to your needs -->
 	<!-- Application name -->
-	<name>php4e_core_0_3_3</name>
-	
+	<name>whir</name>
 	<!-- Version -->
-	<version>0.4</version>
-	
+	<version>0.4.1</version>
 	<!-- Version date -->
-	<date>11/09/2018</date>
-	
+	<date>21/09/2018</date>
 	<!-- Development team -->
     <author>Pablo Albarran</author>
-    
     <!-- Release comment -->
 	<comment>core</comment>
 	<!-- End application description-->
-
 	<!-- Begin path configuration, you can modify according to your needs-->
 	<!-- Path from execute the application -->		
-	<path>/Applications/XAMPP/xamppfiles/htdocs/php4e.codeman.cl/core</path>
-	
+	<path>/my/path/is/here</path>
 	<!-- Host -->
 	<host>localhost</host>
-	
 	<!-- URI -->
 	<uri></uri>
-	
 	<!-- PORT -->
 	<port>80</port>
 	<!-- End path configuration -->

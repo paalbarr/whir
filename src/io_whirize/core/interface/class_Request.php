@@ -1,7 +1,7 @@
 <?php
 interface _Request_{
-	public function getRaw();
-	public function setRaw($rawRequest);
+	public function execute();
 	public function getRestfulMethod();
+	public function getIp();
 }
 ?>

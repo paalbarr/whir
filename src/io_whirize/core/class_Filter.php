@@ -1,5 +1,5 @@
 <?php
-include_once("./interface/class_Filter.php");
+include_once("phar://./lib/whir.phar/src/io_whirize/core/interface/class_Filter.php");
 
 /**
  * Filter
@@ -16,7 +16,7 @@ class Filter implements _Filter_{
 	private $extetionRepository;
 	
     /**
- 	 * El contructor acepta como parametro opcional el path de ubicación para el archivo de configuración filter_config
+ 	 * El contructor acepta como parametro opcional el path de ubicación para el archivo de configuración filter_config.
      */			
 	function __construct($path="./web-inf/action/filter_config.xml"){
 		
@@ -30,7 +30,7 @@ class Filter implements _Filter_{
 	}
 	
     /**
-     * Método que retorna el path de ubicación para la configuración de filtrado
+     * Método que retorna el path de ubicación para la configuración de filtrado.
      * 
 	 * Ejemplo:
 	 * <code>
@@ -48,7 +48,7 @@ class Filter implements _Filter_{
 	}		
 	
     /**
-     * Método que permite modificar el path de ubicación para la configuración de filtrado
+     * Método que permite modificar el path de ubicación para la configuración de filtrado.
      * 
 	 * Ejemplo:
 	 * <code>
@@ -68,7 +68,7 @@ class Filter implements _Filter_{
 	}
 
     /**
-     * Método que verifica la existencia del path indicado para la configuración de filtrado
+     * Método que verifica la existencia del path indicado para la configuración de filtrado.
      * 
 	 * Ejemplo:
 	 * <code>
@@ -111,8 +111,13 @@ class Filter implements _Filter_{
 		$Whir = new Whir();
 		if($__extention["class"]!=""){
 			$Whir->import($__extention["class"]);
-			$Object = new $__extention["className"]();
-			$Object->$__extention["method"]();
+			
+			$className = null;
+			$className = (string)$__extention["className"];
+			$Object = new $className();			
+			$method=null;
+			$method = (string)$__extention["method"];
+			$Object->$method();
 		}		
 	}		
 	

@@ -1,6 +1,6 @@
 <?php
-include_once ("./interface/class_Onion.php");
-include_once "phar://./lib/whir.phar/src/io_whir/helper/class_XmlToArray.php";
+include_once ("phar://./lib/whir.phar/src/io_whirize/core/interface/class_Onion.php");
+include_once ("phar://./lib/whir.phar/src/io_whirize/helper/class_XmlToArray.php");
 
 /**
  * Onion
@@ -17,7 +17,7 @@ class Onion implements _Onion_{
 
 	/**
 	 * El contructor acepta como parametro opcional el path de ubicación para
-	 * el archivo de configuración onion_config
+	 * el archivo de configuración onion_config.
 	 */
 	function __construct($repository="./web-inf/action/onion_config.xml") {
 		$this->onionRepository = $repository;

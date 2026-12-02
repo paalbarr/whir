@@ -1,8 +1,8 @@
 <?php
-include_once ("./interface/class_Validator.php");
-include_once "phar://./lib/whir.phar/src/io_whir/helper/class_XmlToArray.php";
-include_once "phar://./lib/whir.phar/src/io_whir/core/class_Annotations.php";
-include_once "phar://./lib/whir.phar/src/io_whir/helper/class_RUT.php";
+include_once ("phar://./lib/whir.phar/src/io_whirize/core/interface/class_Validator.php");
+include_once ("phar://./lib/whir.phar/src/io_whirize/helper/class_XmlToArray.php");
+include_once ("phar://./lib/whir.phar/src/io_whirize/core/class_Annotations.php");
+include_once ("phar://./lib/whir.phar/src/io_whirize/localization/class_RUT.php");
 
 /**
  * Validator
@@ -185,10 +185,7 @@ class Validator implements _Validator_{
 				break;
 				
 			case "rut":
-				$Rut = new RUT();
-				if (!$Rut->isRut($value)) {
-				    $this->addMessage($ValidatorType->alert);
-				}
+				$this->isRut($ValidatorType, $value);
 				break;
 				
 			case "year":
@@ -268,8 +265,17 @@ class Validator implements _Validator_{
 		}
 	}
 	
+	private function isRut($ValidatorType, $value){
+		
+		$Rut = new RUT();
+		if (!$Rut->isRut($value)) {
+			$this->addMessage($ValidatorType->alert);
+		}	
+	}
+	
 	private function addMessage($message){
 		$this->message .= $message;
 	}
+	
 }
 ?>

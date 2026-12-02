@@ -1,5 +1,5 @@
 <?php
-include_once ("./interface/class_Forward.php");
+include_once ("phar://./lib/whir.phar/src/io_whirize/core/interface/class_Forward.php");
 
 /**
  * Forward

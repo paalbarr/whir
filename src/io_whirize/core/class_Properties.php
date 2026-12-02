@@ -1,5 +1,5 @@
 <?php
-include_once ("./interface/class_Properties.php");
+include_once ("phar://./lib/whir.phar/src/io_whirize/core/interface/class_Properties.php");
 
 /**
  * Properties

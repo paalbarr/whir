@@ -1,6 +1,5 @@
 <?php
-
-include_once "phar://./lib/whir.phar/src/io_whir/helper/class_File.php";
+include_once ("phar://./lib/whir.phar/src/io_whirize/helper/class_File.php");
 
 /**
  * Log4p. 

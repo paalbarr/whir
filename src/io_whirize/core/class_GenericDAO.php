@@ -1,6 +1,6 @@
 <?php
-include_once "phar://./lib/whir.phar/src/io_whir/plugin/class_ReadBean.php";
-include_once "phar://./lib/whir.phar/src/io_whir/core/class_Properties.php";
+include_once ("phar://./lib/whir.phar/src/io_whirize/plugin/class_ReadBean.php");
+include_once ("phar://./lib/whir.phar/src/io_whirize/core/class_Properties.php");
 
 /**
  * GenericDAO

@@ -1,5 +1,8 @@
 <?php
-include_once("./interface/class_Dispatcher.php");
+include_once("phar://./lib/whir.phar/src/io_whirize/core/interface/class_Dispatcher.php");
+include_once("phar://./lib/whir.phar/src/io_whirize/core/class_Whir.php");
+include_once("phar://./lib/whir.phar/src/io_whirize/core/class_Filter.php");
+include_once("phar://./lib/whir.phar/src/io_whirize/core/class_Onion.php");
 
 /**
  * Dispatcher
@@ -53,7 +56,8 @@ class Dispatcher implements _Dispatcher_{
 			$XML_array = self::readXmlResource($this->getActionRepository());
 			$answer = $XML_array->defaultAction;
 		}else{
-			die("FATAL: No exist dispatch_config.xml file");
+			$_error= array ("code"=>"1", "message"=>"FATAL: No exist dispatch_config.xml file");
+			die(json_encode($_error));
 		}	
 		
 		return $answer;	
@@ -78,7 +82,8 @@ class Dispatcher implements _Dispatcher_{
 			$XML_array = self::readXmlResource($this->getActionRepository());
 			$answer = $XML_array->authorizationError;
 		}else{
-			die("FATAL: No exist dispatch_config.xml file");
+			$_error= array ("code"=>"1", "message"=>"FATAL: No exist dispatch_config.xml file");
+			die(json_encode($_error));
 		}	
 		
 		return $answer;	
@@ -103,7 +108,8 @@ class Dispatcher implements _Dispatcher_{
 			$XML_array = self::readXmlResource($this->getActionRepository());
 			$answer = $XML_array->authorizationAction;
 		}else{
-			die("FATAL: No exist dispatch_config.xml file");
+			$_error= array ("code"=>"1", "message"=>"FATAL: No exist dispatch_config.xml file");
+			die(json_encode($_error));
 		}	
 		
 		return $answer;	
@@ -128,7 +134,8 @@ class Dispatcher implements _Dispatcher_{
 			$XML_array = self::readXmlResource($this->getActionRepository());
 			$answer = $XML_array->authenticationForm;
 		}else{
-			die("FATAL: No exist dispatch_config.xml file");
+			$_error= array ("code"=>"1", "message"=>"FATAL: No exist dispatch_config.xml file");
+			die(json_encode($_error));
 		}	
 		
 		return $answer;	
@@ -153,7 +160,8 @@ class Dispatcher implements _Dispatcher_{
 			$XML_array = self::readXmlResource($this->getActionRepository());
 			$answer = $XML_array->withOnion; 
 		}else{
-			die("FATAL: No exist dispatch_config.xml file");
+			$_error= array ("code"=>"1", "message"=>"FATAL: No exist dispatch_config.xml file");
+			die(json_encode($_error));
 		}	
 		
 		return $answer;	
@@ -508,12 +516,15 @@ class Dispatcher implements _Dispatcher_{
 	private function executeWithoutOnion(){
 		$__action = self::generateStructure(self::getActionRepository());
 		$Whir = new Whir();
-		$Whir->import($__action["class"]);
-		$Object = new $__action["className"]();
-
+		$Whir->import((string)$__action["class"]);
+		$className = null;
+		$className = (string)$__action["className"];
+		$Object = new $className();
 		$Filter = new Filter();
 		$Filter->execute(self::getAction(), "entry");
-		$Object->$__action["method"]();
+		$method=null;
+		$method = (string)$__action["method"];
+		$Object->$method();
 		$Filter->execute(self::getAction(), "exit");
 		$__action = self::getForward($__action);
 
@@ -522,9 +533,13 @@ class Dispatcher implements _Dispatcher_{
 			header("Location: ./?action=".$__action["forward"].$forward);
 		}elseif($__action["forward"]!=""){
 			$__request = self::getActionById($__action["forward"]);
-			$Whir->import($__request["class"]);
-			$Object = new $__request["className"]();
-			$Object->$__request["method"]();
+			$Whir->import((string)$__request["class"]);
+			$className = null;
+			$className = (string)$__request["className"];
+			$Object = new $className();
+			$method=null;
+			$method = (string)$__request["method"];
+			$Object->$method();
 		}			
 	}
 
@@ -540,11 +555,15 @@ class Dispatcher implements _Dispatcher_{
 		
 		$__action = self::generateStructure(self::getActionRepository());
 		$Whir = new Whir();
-		$Whir->import($__action["class"]);
-		$Object = new $__action["className"]();
+		$Whir->import((string)$__action["class"]);
+		$className = null;
+		$className = (string)$__action["className"];
+		$Object = new $className();
 		$Filter = new Filter();
 		$Filter->execute(self::getAction(), "entry");
-		$Object->$__action["method"]();
+		$method=null;
+		$method = (string)$__action["method"];		
+		$Object->$method();
 		$Filter->execute(self::getAction(), "exit");				
 		$__action = self::getForward($__action);
 		
@@ -553,9 +572,13 @@ class Dispatcher implements _Dispatcher_{
 			header("Location: ./?action=".$__action["forward"].$forward);
 		}elseif($__action["forward"]!=""){
 			$__request = self::getActionById($__action["forward"]);
-			$Whir->import($__request["class"]);
-			$Object = new $__request["className"]();
-			$Object->$__request["method"]();
+			$Whir->import((string)$__request["class"]);
+			$className = null;
+			$className = (string)$__request["className"];
+			$Object = new $className();
+			$method=null;
+			$method = (string)$__request["method"];
+			$Object->$method();
 		}					
 	}		
 	
@@ -569,10 +592,12 @@ class Dispatcher implements _Dispatcher_{
 				if(self::getAction()==""){
 					self::setAction("[empty]");
 				}
-				die("FATAL: No exist this action id: ".self::getAction());
+				$_error= array ("code"=>"1", "message"=>"FATAL: No exist this action id: ".self::getAction());
+				die(json_encode($_error));				
 			}
 		}else{
-			die("FATAL: No exist the xml file in this path: ".$xmlActionPath);	
+			$_error= array ("code"=>"1", "message"=>"FATAL: No exist the xml file in this path: ".$xmlActionPath);
+			die(json_encode($_error));				
 		}			
 	}
 	

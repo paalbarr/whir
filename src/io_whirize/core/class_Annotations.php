@@ -20,7 +20,7 @@
 	 * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
 	 **/
 	 
-	include "phar://./lib/whir.phar/src/io_whir/core/class_Annotation_parser.php";
+	include_once("phar://./lib/whir.phar/src/io_whirize/core/class_Annotation_parser.php");
 	
 	class Annotation {
 		public $value;
