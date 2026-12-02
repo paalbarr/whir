@@ -8,8 +8,8 @@
 	 * 
 	 */
 	session_start(); 	
-	ini_set("display_errors", "Off");	
-	include_once("./src/core/lib/class_PHP4E.php");
+	ini_set("display_errors", "On");	
+	include_once("./src/cl_codeman_php4e/core/class_PHP4E.php");
 	$PHP4E = new PHP4E();
 	
 	// here import the PHP Application Resource <PAR> 
@@ -17,28 +17,19 @@
 	$PHP4E->import_package("lib.json_par");
 	$PHP4E->import_package("lib.schema_par");
 	$PHP4E->import_package("lib.debug_par");
-	$PHP4E->import_package("lib.html_par");	
-	$PHP4E->import_package("lib.paintFace_par");
+	$PHP4E->import_package("lib.html4_par");	
 	$PHP4E->import_package("lib.fastTemplate_par");
-	$PHP4E->import_package("lib.office_par");
 	$PHP4E->import_package("lib.file_par");
 	$PHP4E->import_package("lib.log4p_par");
 	
-	// persistence
-	$PHP4E->import_package("lib.adodb_par");
-	$PHP4E->import_package("lib.ezpdo_par");
-	
-	// security model
-	$PHP4E->import_package("lib.onion_par");
-	
 	// here you can import libs manually
-	$PHP4E->import("src.core.lib.class_PHP4E_Exception");
-	$PHP4E->import("src.core.lib.class_PHP4E_Dispatcher");
-	$PHP4E->import("src.core.lib.class_PHP4E_BusinessExtension");
-	$PHP4E->import("src.core.lib.class_PHP4E_Response");
-	$PHP4E->import("src.core.lib.class_PHP4E_Forward");
+	$PHP4E->import("src.cl_codeman_php4e.core.class_PHP4E_Exception");
+	$PHP4E->import("src.cl_codeman_php4e.core.class_PHP4E_Dispatcher");
+	$PHP4E->import("src.cl_codeman_php4e.core.class_PHP4E_Filter");
+	$PHP4E->import("src.cl_codeman_php4e.core.class_PHP4E_Response");
+	$PHP4E->import("src.cl_codeman_php4e.core.class_PHP4E_Forward");
 	
-	// here start Dispatcher implementation
+	// here start dispatcher implementation
 	$Dispatcher = new PHP4E_Dispatcher();
 	$__form = $Dispatcher->buildForm();
 	$Dispatcher->setAction($__form["action"]);

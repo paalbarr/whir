@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE manifest PUBLIC "-//DTD PHP Aplication Resource 0.1//EN" "http://php4e.codeman.cl/dtd/manifest_metaInfo.dtd">
+<manifest>
+<!-- description -->
+	<name>php4e_core_0_2</name>
+	<version>0.1</version>
+	<date>2010/15/10</date>
+    <author>Pablo Albarran</author>
+	<comment>core</comment>
+
+<!-- config -->		
+	<path>/home/palbarran/public_html/php4e_core/0_2</path>
+	<host>localhost</host>
+	<uri></uri>
+	<port>80</port>
+
+<!-- import libraries -->
+	
+<!-- import classes -->
+	
+<!-- security engine -->		
+</manifest>

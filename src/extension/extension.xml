@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?> 
-<extensionSet>   
-	<!--<extension for="paisCreate" type="entry" class="src.manager.class_Pais" className="Pais" method="entryM"></extension>-->
-	<!--<extension for="paisCreate" type="exit" class="src.manager.class_Pais" className="Pais" method="exitM"></extension>-->			
-</extensionSet>

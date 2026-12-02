@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?> 
+<!DOCTYPE par
+    PUBLIC "-//DTD PHP Aplication Resource 0.1//EN"
+    "http://php4e.codeman.cl/dtd/par_metaInfo.dtd">
+<par>
+	<name>html4.package</name>
+	<version>0.1</version>
+	<comment>This package permit to build html elements for your applications</comment>
+	<package>
+		<name>class_HtmlBasicTag</name>
+		<version>0.1</version>	
+		<author>Pablo Albarran</author>
+		<email>pcesar@codeman.cl</email>
+	</package>
+	<package>
+		<name>class_HtmlExtraTag</name>
+		<version>0.1</version>	
+		<author>Pablo Albarran</author>
+		<email>pcesar@codeman.cl</email>
+	</package>
+	<package>
+		<name>class_HtmlObject</name>
+		<version>0.1</version>	
+		<author>Pablo Albarran</author>
+		<email>pcesar@codeman.cl</email>
+	</package>
+	<package>
+		<name>class_HtmlPage</name>
+		<version>0.2</version>	
+		<author>Pablo Albarran</author>
+		<email>pcesar@codeman.cl</email>
+	</package>	
+	<package>
+		<name>class_HtmlTable</name>
+		<version>0.2</version>	
+		<author>Pablo Albarran</author>
+		<email>pcesar@codeman.cl</email>
+	</package>			
+</par>

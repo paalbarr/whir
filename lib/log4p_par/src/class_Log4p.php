@@ -9,15 +9,15 @@
 	 
 	 class Log4p{
 	 	
-	 	private $logType;
+	 	private $registeredClass;
 	 	private $configPath;
 	 
 	    /**
 	     * Constructor for class Log4p
 	     */			
-		function __construct($myType="", $myConfigPath="./lib/log4p_par/conf"){
+		function __construct($registeredClass="", $myConfigPath="./lib/log4p_par/conf"){
 			
-			$this->logType = $myType;
+			$this->registeredClass = $registeredClass;
 			$this->configPath = $myConfigPath;
 			
 	    	return TRUE;
@@ -62,9 +62,6 @@
 					case strtolower($myType) == "warning":
 							self::getWarningLog($name, $path, $message);
 							break;	
-					case strtolower($myType) == "network":
-							self::getNetworkLog($name, $path, $message);
-							break;
 				}
 			}																													
 						
@@ -72,7 +69,7 @@
 		
 		private function getInfoLog($myName , $myPath, $message){
 			
-			$myText = date("D M j G:i:s T Y")." | INFO: ".$message."\n";
+			$myText = date("D M j G:i:s T Y")." {".$this->registeredClass."} | INFO: ".$message."\n";
 			$File = new File($myName, $myPath, "");	
 			$mySavedText = $File->readFile();
 			$File->setFileText($mySavedText.$myText);
@@ -82,7 +79,7 @@
 		
 		private function getErrorLog($myName , $myPath, $message){
 			
-			$myText = date("D M j G:i:s T Y")." | ERROR: ".$message."\n";
+			$myText = date("D M j G:i:s T Y")." {".$this->registeredClass."} | ERROR: ".$message."\n";
 			$File = new File($myName, $myPath, $myText);
 			$mySavedText = $File->readFile();
 			$File->setFileText($mySavedText.$myText);				
@@ -92,7 +89,7 @@
 		
 		private function getDebugLog($myName , $myPath, $message){
 			
-			$myText = date("D M j G:i:s T Y")." | DEBUG: ".$message."\n";
+			$myText = date("D M j G:i:s T Y")." {".$this->registeredClass."} | DEBUG: ".$message."\n";
 			$File = new File($myName, $myPath, $myText);	
 			$mySavedText = $File->readFile();
 			$File->setFileText($mySavedText.$myText);			
@@ -102,24 +99,13 @@
 		
 		private function getWarningLog($myName , $myPath, $message){
 			
-			$myText = date("D M j G:i:s T Y")." | WARNING: ".$message."\n";
+			$myText = date("D M j G:i:s T Y")." {".$this->registeredClass."} | WARNING: ".$message."\n";
 			$File = new File($myName, $myPath, $myText);	
 			$mySavedText = $File->readFile();
 			$File->setFileText($mySavedText.$myText);			
 			$myResult = $File->createFile();
 			return $myResult;
-		}
-		
-		private function getNetworkLog($myName , $myPath, $message){
-
-			$Network = new Network();
-			$myText = date("D M j G:i:s T Y")." | NETWORK: ".gethostbyaddr($Network->getIp())." | ".$_SERVER['HTTP_USER_AGENT']." - ".$message."\n";			
-			$File = new File($myName, $myPath, $myText);	
-			$mySavedText = $File->readFile();
-			$File->setFileText($mySavedText.$myText);			
-			$myResult = $File->createFile();
-			return $myResult;				
-		}										
+		}								
 					 	
 	 }
 
