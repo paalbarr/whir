@@ -1,8 +1,8 @@
 <?php
 
-include_once "phar://./lib/php4e.phar/src/cl_codeman_php4e/api/class_XmlToArray.php";
-include_once "phar://./lib/php4e.phar/src/cl_codeman_php4e/api/class_Annotations.php";
-include_once "phar://./lib/php4e.phar/src/cl_codeman_php4e/api/class_RUT.php";
+include_once "phar://./lib/php4e.phar/src/cl_codeman_php4e/helper/class_XmlToArray.php";
+include_once "phar://./lib/php4e.phar/src/cl_codeman_php4e/core/class_Annotations.php";
+include_once "phar://./lib/php4e.phar/src/cl_codeman_php4e/helper/class_RUT.php";
 
 /**
  * PHP4E_Validator
@@ -12,9 +12,7 @@ include_once "phar://./lib/php4e.phar/src/cl_codeman_php4e/api/class_RUT.php";
  * @license http://www.gnu.org/licenses/gpl.html GPL3
  * @author Pablo Albarran <palbarran@codeman.cl> 
  * @version 0.1
- * @package Core
  */
-
 class PHP4E_Validator {
 	
 	public static $alpha = '|^[a-zA-ZáéíóúÁÉÍÓÚñÑ.,;:_\(\)\&\*\$\\-\+\/]+(\s*[a-zA-ZáéíóúÁÉÍÓÚñÑ.,;:_\(\)\&\*\$\\-\+\/]*)*[a-zA-ZáéíóúÁÉÍÓÚñÑ.,;:_\(\)\&\*\$\-\+\/]+$|';
@@ -31,9 +29,9 @@ class PHP4E_Validator {
 	private $message;
 
     /**
- 	 * El contructor acepta como parametro obligatorios el objeto Reflection con las annotations de validación y un array de la estructura: array("nombre_atributo"=>"valor")
+ 	 * El contructor acepta como parametro opcionales el objeto Reflection con las annotations de validación y un array de la estructura: array("nombre_atributo"=>"valor")
      */		
-	function __construct($Reflection, $_form) {
+	function __construct($Reflection=null, $_form=null) {
 		$this->Reflection = $Reflection;
 		$this->_form = $_form;
 		return TRUE;
@@ -109,6 +107,43 @@ class PHP4E_Validator {
 		}
 		
 		return $_unique;		
+	}
+
+	/**
+	 * Método que compara los atributos seteados de un objeto pivote. Ambos objectos a comparar son del tipo PDO
+	 *
+	 * Ejemplo:
+	 * <code>
+	 * <?php
+	 * $Pivot = new Client();//clase PDO
+	 * $Pivot->name = "Juan";
+	 * $Compared = new Client();//clase PDO
+	 * $Pivot->name = "Pablo";
+	 * $Validator = new PHP4E_Validator();
+	 * echo "Igualdad: ".$Validator->areEqual($Pivot, $Compared);
+	 * ?>
+	 * </code>
+	 *
+	 * @access public
+	 * @return boolean
+	 */	
+	public function areEqual($pivot, $compared){
+		$elements = 0;
+		$equals = 0;
+		$truth = FALSE;
+		foreach ($pivot->get() as $attr => $value) {
+			if($pivot->$attr!=null && $pivot->$attr!="" && strlen($pivot->$attr)>0){
+				if($pivot->$attr==$compared->$attr){
+					$equals++;
+				}								
+				$elements++;
+			}
+		}
+		
+		if($elements>0 && $equals>0 && $elements==$equals){
+			$truth = TRUE;
+		}
+		return $truth;
 	}
 	
 	private function isValidate($ValidatorType, $value){
@@ -214,7 +249,7 @@ class PHP4E_Validator {
 	
 	private function isPassword($ValidatorType, $value){
 
-		if (!preg_match(self::$password, trim($value))) {
+		if (!preg_match(self::$password, trim($value)) && strlen($value) > 7) {//8 minimum
 		    $this->addMessage($ValidatorType->alert);
 		}
 	}

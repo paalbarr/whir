@@ -8,8 +8,9 @@ class SchemaException extends \Exception {};
  *
  * Implements schema draft version 03, as defined at http://json-schema.org
  *
+ * @license https://opensource.org/licenses/MIT MIT
  * @author Harold Asbridge <hasbridge@gmail.com>
- * @version 0.1
+ * @link https://github.com/hasbridge/php-json-schema
  */
 class JsonValidator
 {

@@ -1,6 +1,6 @@
 <?php
 
-include_once "phar://./lib/php4e.phar/src/cl_codeman_php4e/api/class_File.php";
+include_once "phar://./lib/php4e.phar/src/cl_codeman_php4e/helper/class_File.php";
 
 /**
  * Log4p. 
@@ -9,10 +9,12 @@ include_once "phar://./lib/php4e.phar/src/cl_codeman_php4e/api/class_File.php";
  *  
  * @license http://www.gnu.org/licenses/gpl.html GPL3
  * @author Pablo Albarran <palbarran@codeman.cl>   
- * @version 0.1
- * @package API
+ * @version 0.2
  */
  
+//TODO: incluir formatos de salida en base a templates
+//TODO: incluir rotación de archivos por tamaño en KB
+
  class Log4p{
  	
  	private $registeredClass;
@@ -42,12 +44,11 @@ include_once "phar://./lib/php4e.phar/src/cl_codeman_php4e/api/class_File.php";
      * @param $type, $message
      * @return array
      */
-	public function createLog($type, $message=""){
+	public function append($type, $message=""){
 
 		$XML_array = new XmlToArray();
 		$XML_file = $XML_array->getArrayFromFile($this->configFile);
-		$name = $XML_file->name;
-		$path = $XML_file->path;
+		$file = $XML_file->file;
 		$status = $XML_file->status;
 		$level = $XML_file->level;
 			
@@ -56,22 +57,22 @@ include_once "phar://./lib/php4e.phar/src/cl_codeman_php4e/api/class_File.php";
 					
 				case strtolower($type) == "info":
 						if($level==$type || $level=="all"){
-							self::pushLog($name, $path, $message, $type);
+							self::pushLog($file, $message, $type);
 						}
 						break;
 				case strtolower($type) == "error":
 						if($level==$type || $level=="all"){
-							self::pushLog($name, $path, $message, $type);
+							self::pushLog($file, $message, $type);
 						}
 						break;
 				case strtolower($type) == "debug":
 						if($level==$type || $level=="all"){
-							self::pushLog($name, $path, $message, $type);
+							self::pushLog($file, $message, $type);
 						}
 						break;
 				case strtolower($type) == "warning":
 						if($level==$type || $level=="all"){
-							self::pushLog($name, $path, $message, $type);
+							self::pushLog($file, $message, $type);
 						}
 						break;	
 			}
@@ -109,10 +110,10 @@ include_once "phar://./lib/php4e.phar/src/cl_codeman_php4e/api/class_File.php";
 		return TRUE;	
 	}
 	
-	private function pushLog($name, $path, $message, $type){
+	private function pushLog($file, $message, $type){
 		
 		$text = date("D M j G:i:s T Y")." {".$this->registeredClass."} | ".strtoupper($type).": ".$message."\n";
-		$File = new File($name, $path, "");	
+		$File = new File($file, "");	
 		$savedText = $File->readFile();
 		$File->setFileText($savedText.$text);
 		$result = $File->createFile();

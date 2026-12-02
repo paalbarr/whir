@@ -4,22 +4,19 @@
 	 * File. This class has method for manage of files.
 	 *
 	 * @author Pablo Albarran <palbarran@codeman.cl>
-	 * @version 0.1
+	 * @version 0.2
 	 * 
 	 */
-	 
 	 class File{
 	 	
 	 	private $fileName;
-	 	private $filePath;
 	 	private $fileText;
 	 	
 	    /**
 	     * Constructor for class File
 	     */			
-		function __construct($f_name, $f_path, $f_text=""){
+		function __construct($f_path, $f_text=""){
 			
-			$this->fileName = $f_name;
 			$this->filePath = $f_path;
 			$this->fileText = $f_text;
 			
@@ -34,10 +31,6 @@
 			
 			return TRUE;
 			
-		}
-		
-		public function setFileName($f_name){
-			$this->fileName = $f_name;
 		}
 		
 		public function setFilePath($f_path){
@@ -55,8 +48,8 @@
 		 * @return boolean TRUE 
 		 */			
 		public function createFile(){
-			if ( !file_exists ($this->filePath."/".$this->fileName) ){
-	 			$fp = fopen($this->filePath."/".$this->fileName, 'w+');
+			if ( !file_exists ($this->filePath) ){
+	 			$fp = fopen($this->filePath, 'w+');
 	 			fwrite ( $fp, $this->fileText );
 	 			fclose ( $fp );
 	 			return TRUE;
@@ -74,8 +67,8 @@
 		 */			
 		public function readFile(){
 			$texto = null;
-			if ( file_exists ($this->filePath."/".$this->fileName) ){
-	 			$fp = fopen($this->filePath."/".$this->fileName, 'r+');
+			if ( file_exists ($this->filePath) ){
+	 			$fp = fopen($this->filePath, 'r+');
 	 			while($linea = fgets ( $fp, 2048)){
 	 				$texto.= $linea;
 	 			}
@@ -96,8 +89,8 @@
 		 */			
 		public function readFileToArray(){
 			$texto = null;
-			if ( file_exists ($this->filePath."/".$this->fileName) ){
-	 			$fp = fopen($this->filePath."/".$this->fileName, 'r+');
+			if ( file_exists ($this->filePath) ){
+	 			$fp = fopen($this->filePath, 'r+');
 	 			while($linea = fgets ($fp)){
 	 				$_texto[] = $linea;
 	 			}
@@ -116,7 +109,7 @@
 		 * @return boolean TRUE 
 		 */		
 		public function saveFile(){
-	 		$fp = fopen($this->filePath."/".$this->fileName, 'r+');
+	 		$fp = fopen($this->filePath, 'r+');
 	 		fwrite ( $fp, $this->fileText );
 	 		fclose ( $fp );
 	 		return TRUE;			
@@ -129,7 +122,7 @@
 		 * @return boolean TRUE 
 		 */		
 		public function deleteFile(){
-			return unlink($this->filePath."/".$this->fileName);
+			return unlink($this->filePath);
 		}
 		
 		/**
@@ -139,7 +132,7 @@
 		 * @return boolean TRUE 
 		 */		
 		public function find($myText){
-			$a_file = file($this->filePath."/".$this->fileName);
+			$a_file = file($this->filePath);
 			if(in_array($a_file, $myText)){
 				return TRUE;	
 			}
@@ -158,9 +151,9 @@
 			
 			$texto = null;
 			
-			$fp = fopen ( $this->filePath."/".$this->fileName, "r" );
+			$fp = fopen ( $this->filePath, "r" );
 		
-		   	while ( $linea = fgets ( $fp, 1024 ) ){
+		   	while ( $linea = fgets ( $fp, 2048 ) ){
 				$linea = str_replace ( $text, $forThisText, $linea );//read and replace
 				$texto.= $linea;
 		   	}
@@ -172,7 +165,6 @@
 			return $this->saveFile();	
 			
 		}	 	
-	 	
 	 		
 	 }
 	 

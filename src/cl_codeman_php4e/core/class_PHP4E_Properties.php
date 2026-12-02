@@ -8,9 +8,7 @@
  * @license http://www.gnu.org/licenses/gpl.html GPL3
  * @author Pablo Albarran <palbarran@codeman.cl>   
  * @version 0.1
- * @package Core
  */
- 
 class PHP4E_Properties{
 	
 	private $file;

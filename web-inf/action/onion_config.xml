@@ -8,4 +8,5 @@
 	<!-- Example -->
 	<!-- <myRole>clientList:productoList</myRole> -->
 	<none></none>
+	<admin></admin>
 </onionSet>

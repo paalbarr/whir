@@ -1,7 +1,0 @@
-Integracion PHING/PHPDocumentor/WikiDocTask
-
-1)Instalar PHPDocumentor 2.0.0.a3
-  Ej. pear install phpdocumentor/phpdocumentor2.0.0a3
-  
-2)Reemplazar PhpDocumentor2Task.php dentro de PHING en directorio:
-  phing/tasks/ext/phpdoc

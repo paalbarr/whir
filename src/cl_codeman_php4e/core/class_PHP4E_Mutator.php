@@ -1,7 +1,7 @@
 <?php
 
-include_once "phar://./lib/php4e.phar/src/cl_codeman_php4e/api/class_XmlToArray.php";
-include_once "phar://./lib/php4e.phar/src/cl_codeman_php4e/api/class_Annotations.php";
+include_once "phar://./lib/php4e.phar/src/cl_codeman_php4e/helper/class_XmlToArray.php";
+include_once "phar://./lib/php4e.phar/src/cl_codeman_php4e/core/class_Annotations.php";
 
 /**
  * PHP4E_Mutator
@@ -11,9 +11,7 @@ include_once "phar://./lib/php4e.phar/src/cl_codeman_php4e/api/class_Annotations
  * @license http://www.gnu.org/licenses/gpl.html GPL3
  * @author Pablo Albarran <palbarran@codeman.cl> 
  * @version 0.1
- * @package Core
  */
-
 class PHP4E_Mutator {
 	
 	private $Reflection;
@@ -21,9 +19,9 @@ class PHP4E_Mutator {
 	private $message;
 
     /**
- 	 * El contructor acepta como parametro obligatorios el objeto Reflection con las annotations de validación y un array de la estructura: array("nombre_atributo"=>"valor")
+ 	 * El contructor acepta como parametro obligatorio el objeto Reflection con las annotations de validación y un array opcional de la estructura: array("nombre_atributo"=>"valor")
      */		
-	function __construct($Reflection, $_form) {
+	function __construct($Reflection, $_form = "") {
 		$this->Reflection = $Reflection;
 		$this->_form = $_form;
 		return TRUE;
@@ -32,6 +30,48 @@ class PHP4E_Mutator {
 	function __destruct() {
 		return TRUE;
 	}
+
+	/**
+	 * Método que permite asignar un valor al atributo _form
+	 *
+	 * Ejemplo:
+	 * <code>
+	 * <?php
+	 * $Dispatcher = new PHP4E_Dispatcher();
+	 * $Reflection = new ReflectionAnnotatedClass('Client');//clase que contiene las annotations
+	 * $Mutator = new PHP4E_Mutator($Reflection);
+	 * $_form = $Dispatcher->buildForm();
+	 * $Mutator->setForm($_form);
+	 * ?>
+	 * </code>
+	 *
+	 * @access public
+	 * @return string
+	 */	
+	public function setForm($_form){
+		$this->_form = $_form;
+	}
+	
+	/**
+	 * Método que permite obtener el valor del atributo _form
+	 *
+	 * Ejemplo:
+	 * <code>
+	 * <?php
+	 * $Dispatcher = new PHP4E_Dispatcher();
+	 * $Reflection = new ReflectionAnnotatedClass('Client');//clase que contiene las annotations
+	 * $Mutator = new PHP4E_Mutator($Reflection, $Dispatcher->buildForm());
+	 * echo "<pre>";
+	 * print_r($Mutator->getForm());
+	 * ?>
+	 * </code>
+	 *
+	 * @access public
+	 * @return string
+	 */
+	public function getForm(){
+		return $this->_form;
+	}	
 
     /**
      * Método que permite transformar una serie de datos mediate el llamado de annotations. Retorna un objeto con los nuevos valores
@@ -60,6 +100,34 @@ class PHP4E_Mutator {
 		}
 		
 		return $this->_form;
+	}
+
+	/**
+	 * Método que transforma un objeto PDO en un array. Retorna un array con los atributos del objeto PDO como key
+	 *
+	 * Ejemplo:
+	 * <code>
+	 * <?php
+	 * $Dispatcher = new PHP4E_Dispatcher();
+	 * $Reflection = new ReflectionAnnotatedClass('Client');//clase que contiene las annotations
+	 * $Mutator = new PHP4E_Mutator($Reflection, $Dispatcher->buildForm());
+	 * echo "<pre>";
+	 * print_r($Mutator->toArray());
+	 * ?>
+	 * </code>
+	 *
+	 * @access public
+	 * @return string
+	 */	
+	public function toArray($pdo){
+		$_form = (array)get_object_vars($pdo);
+		if(count($_form)>0){
+			foreach ($_form as $attr => $value) {
+				$_form[$attr] = $pdo->$attr;					
+			}
+		}	
+		
+		return $_form;		
 	}
 	
 	private function mutate($MutatorType, $value){
@@ -100,6 +168,10 @@ class PHP4E_Mutator {
  			case "html":
 				return (string)str_replace("\r\n",'', htmlentities($value, ENT_QUOTES, "UTF-8"));
 				break;
+				
+			case "md5":
+				return (string)md5($value);
+				break;				
 				
 			default:
 				return $value;

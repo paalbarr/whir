@@ -1,9 +1,6 @@
 <?php
 
-	interface Response{
-		
-		public function doResponse();
-			
-	}
-
+interface Response{
+	public function doResponse();	
+}
 ?>

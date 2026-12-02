@@ -9,9 +9,7 @@
  * @license http://www.gnu.org/licenses/gpl.html GPL3
  * @author Pablo Albarran <palbarran@codeman.cl> 
  * @version 0.2
- * @package Core
  */
-
 class PHP4E {
 
 	function __construct() {

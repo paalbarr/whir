@@ -1,45 +1,12 @@
 <?php
-/*	SVN FILE: $Id: rayhttp.php 113 2008-06-15 04:30:19Z rayhan $	 */
 /**
  * HTTP Client Class.
  *
  * A basic HTTP Client desinged for php developer.
- * - CURL
- * - Native php method
  *
- *	PHP Version 5
- *
- *
- *	@copyright		Copyright 2006-2008, Md. Rayhan Chowdhury
- *	@package		raynux
- *	@subpackage		raynux.lab.http
- * 	@since			version 1.0
- *	@version		$Revision: 113 $
- * 	@modifiedby		$LastChangedBy: rayhan $
- *	@lastModified	$Date: 2008-06-15 10:30:19 +0600 (Sun, 15 Jun 2008) $
- *	@author			$Author: rayhan $
- *	@url			$HeadURL: http://localhost/svn/raynux/trunk/labs/rayhttp.php $
- *	@website		www.raynux.com
- *  @license 		GPL
- */
-
-/**
- * HTTP Client Class.
- *
- * A basic HTTP Client desinged for php developer.
- * - CURL
- * - Native php method
- *
- *
- * @todo add utf-8 conversion.
- * @todo add plugins functionality
- *
- *
- * @package raynux
- * @subpackage raynux.lab.http
- * @version 1.0
- * @since version 1.0
+ * @license http://www.opensource.org/licenses/bsd-license.html BSD
  * @author Md. Rayhan Chowdhury
+ * @link http://www.phpclasses.org/rayhttpclient
  */
 class RayHTTP{
 

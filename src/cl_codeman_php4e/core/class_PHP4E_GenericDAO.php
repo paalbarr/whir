@@ -1,5 +1,5 @@
 <?php
-include_once "phar://./lib/php4e.phar/src/cl_codeman_php4e/api/class_ReadBean.php";
+include_once "phar://./lib/php4e.phar/src/cl_codeman_php4e/plugin/class_ReadBean.php";
 include_once "phar://./lib/php4e.phar/src/cl_codeman_php4e/core/class_PHP4E_Properties.php";
 
 /**
@@ -11,9 +11,7 @@ include_once "phar://./lib/php4e.phar/src/cl_codeman_php4e/core/class_PHP4E_Prop
  * @license http://www.gnu.org/licenses/gpl.html GPL3
  * @author Pablo Albarran <palbarran@codeman.cl>   
  * @version 0.2
- * @package Core
  */
- 
 class PHP4E_GenericDAO {
 
 	private $PHP4E_Properties;
@@ -61,8 +59,6 @@ class PHP4E_GenericDAO {
 			foreach ($pdo->get() as $attr => $value) {
 				$object-> $attr = $pdo-> $attr;
 			}
-			
-			print_r($object);
 			
 			$id = R :: store($object);
 			R :: close();
@@ -595,7 +591,7 @@ class PHP4E_GenericDAO {
 	 * <?php
 	 * $pdo = new ClientPDO();
 	 * $dao = new PHP4E_GenericDAO();
-	 * $pdo = $dao->setPDO($pdo, $dao->get($pdo, "1"));
+	 * $pdo = $dao->setPDO_Object($pdo, $dao->get($pdo, "1"));
 	 * echo "<pre>";
 	 * print_r($pdo);
 	 * ?>
