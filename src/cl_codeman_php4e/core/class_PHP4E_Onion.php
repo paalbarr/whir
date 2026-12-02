@@ -1,6 +1,6 @@
 <?php
 
-include "phar://./lib/php4e.phar/src/cl_codeman_php4e/api/class_XmlToArray.php";
+include_once "phar://./lib/php4e.phar/src/cl_codeman_php4e/api/class_XmlToArray.php";
 
 /**
  * PHP4E_Onion
@@ -17,6 +17,10 @@ class PHP4E_Onion {
 	
 	private $onionRepository;
 
+	/**
+	 * El contructor acepta como parametro opcional el path de ubicación para
+	 * el archivo de configuración onion_config
+	 */
 	function __construct($repository="./web-inf/action/onion_config.xml") {
 		$this->onionRepository = $repository;
 		return TRUE;
@@ -73,7 +77,7 @@ class PHP4E_Onion {
      * @return string
      */		
 	public function isUserInRole(){
-		if($_SESSION["role"] != "" || $_SESSION["role"] != null){
+		if(isset($_SESSION["role"]) && ($_SESSION["role"] != "" || $_SESSION["role"] != null)){
 			return $_SESSION["role"];	
 		}else{
 			return "none";

@@ -13,7 +13,7 @@ include_once("./interface/class_Filter.php");
  * @version 0.2
  * @package Core
  */
-
+ 
 class PHP4E_Filter implements Filter{
 	
 	private $extetionRepository;

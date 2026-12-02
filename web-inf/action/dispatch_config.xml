@@ -11,5 +11,4 @@
 	<!-- Begin action -->
 	<action id="home" class="src.cl_codeman_example.form.class_HomeForm" className="HomeForm" method="showPage" forward=""></action>		
 	<!-- End action -->
-</actionSet>	
-
+</actionSet>

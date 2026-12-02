@@ -3,7 +3,7 @@
 <manifest>
 	<!-- Begin application description, you can modify according to your needs -->
 	<!-- Application name -->
-	<name>php4e_core_0_3</name>
+	<name>php4e_core_0_3_2</name>
 	
 	<!-- Version -->
 	<version>0.3</version>

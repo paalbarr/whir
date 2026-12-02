@@ -5799,7 +5799,7 @@ class RedBean_OODB extends RedBean_Observable {
 		$collection = array();
 		$this->stash = array();
 		foreach($rows as $row) {
-			$id = $row['id'];
+			$id = isset($row['id'])?$row['id']:0;
 			$this->stash[$id] = $row;
 			$collection[ $id ] = $this->load( $type, $id );
 		}

@@ -86,7 +86,8 @@ class WikiDocTask extends Task {
 		$output = null;
 		$methods = null;
     	foreach((array)$XML_array as $key => $value){
-    		if($index == 7 || $index == 5){//methods
+    		
+    		if($index == 7 || $index == 5 || $index == 6){//methods
     			foreach((array)$value as $_key => $_value){
     				$_index = 0;
     				foreach((array)$_value as $__key => $__value){

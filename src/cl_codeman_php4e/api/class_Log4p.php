@@ -1,114 +1,123 @@
 <?php
 
-	/**
-	 * Log4p. This class generate a simple log file application
-	 *  
-	 * @author Pablo Albarran <palbarran@codeman.cl> 
- 	 * @version 0.2
-	 */
-	 
-	 class Log4p{
-	 	
-	 	private $registeredClass;
-	 	private $configFile;
-	 
-	    /**
-	     * Constructor for class Log4p
-	     */			
-		function __construct($registeredClass="", $myConfigFile){
-			
-			$this->registeredClass = $registeredClass;
-			$this->configFile = $myConfigFile;
-			
-	    	return TRUE;
-			
-		}
-		
-	    /**
-	     * Destructor for class Log4p
-	     */
-		function __destruct(){
-			
-			return TRUE;
-			
-		}
-		
-		/**
-		 * Create log file
-		 * 
-		 * @access public
-		 * @return boolean TRUE 
-		 */		
-		public function createLog($myType, $message=""){
+include_once "phar://./lib/php4e.phar/src/cl_codeman_php4e/api/class_File.php";
 
-			$XML_array = new XmlToArray();
-			$XML_file = $XML_array->getArrayFromFile($this->configFile);
-			$name = $XML_file->name;
-			$path = $XML_file->path;
-			$status = $XML_file->status;
-				
-			if (strtolower($status) == "on"){
-				switch($myType){
-						
-					case strtolower($myType) == "info":
-							self::getInfoLog($name, $path, $message);
-							break;
-					case strtolower($myType) == "error":
-							self::getErrorLog($name, $path, $message);
-							break;
-					case strtolower($myType) == "debug":
-							self::getDebugLog($name, $path, $message);
-							break;
-					case strtolower($myType) == "warning":
-							self::getWarningLog($name, $path, $message);
-							break;	
-				}
-			}																													
-						
-		}
+/**
+ * Log4p. 
+ * 
+ * Clase que permite generar traza y archivo log para aplicaciones
+ *  
+ * @license http://www.gnu.org/licenses/gpl.html GPL3
+ * @author Pablo Albarran <palbarran@codeman.cl>   
+ * @version 0.1
+ * @package API
+ */
+ 
+ class Log4p{
+ 	
+ 	private $registeredClass;
+ 	private $configFile;
+ 
+    /**
+     * Constructor recibe como parametro opcional el nombre de la clase a logear y de
+     * caracter obligatorio el path de configuración
+     */		
+	function __construct($registeredClass="", $configFile){
 		
-		private function getInfoLog($myName , $myPath, $message){
-			
-			$myText = date("D M j G:i:s T Y")." {".$this->registeredClass."} | INFO: ".$message."\n";
-			$File = new File($myName, $myPath, "");	
-			$mySavedText = $File->readFile();
-			$File->setFileText($mySavedText.$myText);
-			$myResult = $File->createFile();
-			return $myResult;
-		}
+		$this->registeredClass = $registeredClass;
+		$this->configFile = $configFile;
 		
-		private function getErrorLog($myName , $myPath, $message){
-			
-			$myText = date("D M j G:i:s T Y")." {".$this->registeredClass."} | ERROR: ".$message."\n";
-			$File = new File($myName, $myPath, $myText);
-			$mySavedText = $File->readFile();
-			$File->setFileText($mySavedText.$myText);				
-			$myResult = $File->createFile();
-			return $myResult;
-		}
+    	return TRUE;
 		
-		private function getDebugLog($myName , $myPath, $message){
-			
-			$myText = date("D M j G:i:s T Y")." {".$this->registeredClass."} | DEBUG: ".$message."\n";
-			$File = new File($myName, $myPath, $myText);	
-			$mySavedText = $File->readFile();
-			$File->setFileText($mySavedText.$myText);			
-			$myResult = $File->createFile();
-			return $myResult;
-		}
-		
-		private function getWarningLog($myName , $myPath, $message){
-			
-			$myText = date("D M j G:i:s T Y")." {".$this->registeredClass."} | WARNING: ".$message."\n";
-			$File = new File($myName, $myPath, $myText);	
-			$mySavedText = $File->readFile();
-			$File->setFileText($mySavedText.$myText);			
-			$myResult = $File->createFile();
-			return $myResult;
-		}								
-					 	
-	 }
+	}
 
+	function __destruct(){	
+		return TRUE;
+	}
+		
+    /**
+     * Método que retorna que escribe una linea de log, subdivididos en 4 tipos (info, error, debug, warning) 
+     * 
+     * @access public
+     * @param $type, $message
+     * @return array
+     */
+	public function createLog($type, $message=""){
+
+		$XML_array = new XmlToArray();
+		$XML_file = $XML_array->getArrayFromFile($this->configFile);
+		$name = $XML_file->name;
+		$path = $XML_file->path;
+		$status = $XML_file->status;
+		$level = $XML_file->level;
+			
+		if (strtolower($status) == "on"){
+			switch($type){
+					
+				case strtolower($type) == "info":
+						if($level==$type || $level=="all"){
+							self::pushLog($name, $path, $message, $type);
+						}
+						break;
+				case strtolower($type) == "error":
+						if($level==$type || $level=="all"){
+							self::pushLog($name, $path, $message, $type);
+						}
+						break;
+				case strtolower($type) == "debug":
+						if($level==$type || $level=="all"){
+							self::pushLog($name, $path, $message, $type);
+						}
+						break;
+				case strtolower($type) == "warning":
+						if($level==$type || $level=="all"){
+							self::pushLog($name, $path, $message, $type);
+						}
+						break;	
+			}
+		}elseif(strtolower($status) == "out"){
+			switch($type){
+					
+				case strtolower($type) == "info":
+						if($level==$type || $level=="all"){
+							self::printLog($message, $type);
+						}
+						break;
+				case strtolower($type) == "error":
+						if($level==$type || $level=="all"){
+							self::printLog($message, $type);
+						}
+						break;
+				case strtolower($type) == "debug":
+						if($level==$type || $level=="all"){
+							self::printLog($message, $type);
+						}
+						break;
+				case strtolower($type) == "warning":
+						if($level==$type || $level=="all"){
+							self::printLog($message, $type);
+						}
+						break;	
+			}
+		}																													
+					
+	}
 	
-
+	private function printLog($message, $type){
+		
+		echo date("D M j G:i:s T Y")." {".$this->registeredClass."} | ".strtoupper($type).": ".$message."\n";
+		return TRUE;	
+	}
+	
+	private function pushLog($name, $path, $message, $type){
+		
+		$text = date("D M j G:i:s T Y")." {".$this->registeredClass."} | ".strtoupper($type).": ".$message."\n";
+		$File = new File($name, $path, "");	
+		$savedText = $File->readFile();
+		$File->setFileText($savedText.$text);
+		$result = $File->createFile();
+		return $result;
+	}								
+				 	
+ }
 ?>

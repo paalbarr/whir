@@ -85,7 +85,29 @@
 			else{
 				return FALSE;
 			}
-		}		
+		}	
+		
+		
+		/**
+		 * Read file and put in array
+		 * 
+		 * @access public
+		 * @return void
+		 */			
+		public function readFileToArray(){
+			$texto = null;
+			if ( file_exists ($this->filePath."/".$this->fileName) ){
+	 			$fp = fopen($this->filePath."/".$this->fileName, 'r+');
+	 			while($linea = fgets ($fp)){
+	 				$_texto[] = $linea;
+	 			}
+	 			fclose ( $fp );
+	 			return $_texto;
+			}
+			else{
+				return FALSE;
+			}
+		}	
 		
 		/**
 		 * Save file

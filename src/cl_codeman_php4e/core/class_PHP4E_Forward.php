@@ -12,7 +12,7 @@ include_once ("./interface/class_Forward.php");
  * @version 0.2
  * @package Core
  */
-
+ 
 class PHP4E_Forward implements Forward {
 	private $forward;
 
@@ -49,7 +49,11 @@ class PHP4E_Forward implements Forward {
 	 * @return string	  
 	 */
 	public function get() {
-		return $_SESSION["forward"];
+		if(isset($_SESSION["forward"])){
+			return $_SESSION["forward"];
+		}else{
+			return "";
+		}
 	}
 
 	/**

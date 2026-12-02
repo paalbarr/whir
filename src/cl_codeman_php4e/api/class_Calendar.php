@@ -1,14 +1,14 @@
 <?php
 
 	/**
-	 * Date. This package manage date formats.
+	 * Calendar. This package manage date formats.
 	 *
 	 * @author Pablo Albarran <pcesar@codeman.cl>
 	 * @version 0.1
 	 * 
 	 */
 	 
-	 class Date{
+	 class Calendar{
 	 	
 	    /**
 	     * Constructor for class Date
@@ -89,8 +89,7 @@
 	     * @access public
 	     * @return date
 	     */			
-		public function getServerMonthEsp()
-		{
+		public function getServerMonthEsp(){
 			$month[] = array ("Enero", "January");
 			$month[] = array ("Febrero", "February");
 			$month[] = array ("Marzo", "March");
@@ -113,7 +112,38 @@
 			}
 			
 			return $myMonth;
-		}		
+		}	
+		
+	    /**
+	     * Get server month in spanish
+	     * 
+	     * @access public
+	     * @return date
+	     */			
+		public function timeToFormat($time, $format){
+			$month[] = array ("Enero", "January");
+			$month[] = array ("Febrero", "February");
+			$month[] = array ("Marzo", "March");
+			$month[] = array ("Abril", "April");
+			$month[] = array ("Mayo", "May");
+			$month[] = array ("Junio", "June");
+			$month[] = array ("Julio", "July");
+			$month[] = array ("Agosto", "August");
+			$month[] = array ("Septiembre", "September");
+			$month[] = array ("Octubre", "October");
+			$month[] = array ("Noviembre", "November");
+			$month[] = array ("Diciembre", "December");	
+			
+			$thisMonth = date ( "F" );
+			
+			for ( $indice = 0, $total = count($month); $indice < $total; $indice++ ){
+				if ( strcmp ( $month[$indice][1], $thisMonth ) == 0 ){
+					$myMonth = $month[$indice][0];
+				}
+			}
+			
+			return $myMonth;
+		}	
 		
 	 }
 ?>

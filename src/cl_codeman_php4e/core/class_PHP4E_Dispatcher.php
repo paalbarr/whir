@@ -56,7 +56,82 @@ class PHP4E_Dispatcher implements Dispatcher{
 			$XML_array = self::readXmlResource($this->getActionRepository());
 			$answer = $XML_array->defaultAction;
 		}else{
-			die("ERROR: No exist dispatch_config.xml file");
+			die("FATAL: No exist dispatch_config.xml file");
+		}	
+		
+		return $answer;	
+	}
+	
+    /**
+     * Método que retorna el mensaje de error configurado para ser entregado ante un error de autorización
+     * 
+	 * Ejemplo:
+	 * <code>
+	 * <?php
+	 * $PHP4E_Dispatcher = new PHP4E_Dispatcher();
+	 * print_r($PHP4E_Dispatcher->getAuthorizationError());
+	 * ?>
+	 * </code>
+     * 
+     * @access public
+     * @return string
+     */		
+	public function getAuthorizationError(){
+		if ( file_exists ($this->getActionRepository()) ){
+			$XML_array = self::readXmlResource($this->getActionRepository());
+			$answer = $XML_array->authorizationError;
+		}else{
+			die("FATAL: No exist dispatch_config.xml file");
+		}	
+		
+		return $answer;	
+	}
+	
+    /**
+     * Método que retorna el action configurado para atender problemas de autorización
+     * 
+	 * Ejemplo:
+	 * <code>
+	 * <?php
+	 * $PHP4E_Dispatcher = new PHP4E_Dispatcher();
+	 * print_r($PHP4E_Dispatcher->getAuthorizationAction());
+	 * ?>
+	 * </code>
+     * 
+     * @access public
+     * @return string
+     */		
+	public function getAuthorizationAction(){
+		if ( file_exists ($this->getActionRepository()) ){
+			$XML_array = self::readXmlResource($this->getActionRepository());
+			$answer = $XML_array->authorizationAction;
+		}else{
+			die("FATAL: No exist dispatch_config.xml file");
+		}	
+		
+		return $answer;	
+	}
+	
+    /**
+     * Método que retorna el path relativo del formulario que implementa la atenticación de usuario
+     * 
+	 * Ejemplo:
+	 * <code>
+	 * <?php
+	 * $PHP4E_Dispatcher = new PHP4E_Dispatcher();
+	 * print_r($PHP4E_Dispatcher->getAuthenticationForm());
+	 * ?>
+	 * </code>
+     * 
+     * @access public
+     * @return string
+     */		
+	public function getAuthenticationForm(){
+		if ( file_exists ($this->getActionRepository()) ){
+			$XML_array = self::readXmlResource($this->getActionRepository());
+			$answer = $XML_array->authenticationForm;
+		}else{
+			die("FATAL: No exist dispatch_config.xml file");
 		}	
 		
 		return $answer;	
@@ -81,7 +156,7 @@ class PHP4E_Dispatcher implements Dispatcher{
 			$XML_array = self::readXmlResource($this->getActionRepository());
 			$answer = $XML_array->withOnion; 
 		}else{
-			die("ERROR: No exist dispatch_config.xml file");
+			die("FATAL: No exist dispatch_config.xml file");
 		}	
 		
 		return $answer;	
@@ -260,6 +335,178 @@ class PHP4E_Dispatcher implements Dispatcher{
 			$this->executeWithoutOnion();
 		}
 	}
+
+    /**
+     * Método que obtiene toda la información configurada para un action id
+     * 
+	 * Ejemplo:
+	 * <code>
+	 * <?php
+	 * $PHP4E_Dispatcher = new PHP4E_Dispatcher();
+	 * $__form = $PHP4E_Dispatcher->buildForm();
+	 * echo "<pre>";
+	 * print_r($PHP4E_Dispatcher->getActionById($__form["action"]));
+	 * ?>
+	 * </code> 
+     * 
+     * @access public
+     * @return array
+     */		
+	public function getActionById($actionId){
+		$a_data = null;	
+		$a_data_tmp = null;	
+		$a_data_final = null;		
+		$XML_array = self::readXmlResource(self::getActionRepository());
+		
+		foreach ($XML_array as $action): 
+		    $a_data[] = array('id'=>(string)$action['id'],'class'=>(string)$action['class'],'className'=>(string)$action['className'],'method'=>(string)$action['method'],'forward'=>(string)$action['forward'],'alias'=>(string)$action['alias']);
+		endforeach;	
+		
+		foreach($a_data as $key => $value){
+			if($value["id"] == $actionId){
+				$a_data_final["id"] = $value["id"];
+				$a_data_final["class"] = $value["class"];
+				$a_data_final["className"] = $value["className"];
+				$a_data_final["method"] = $value["method"];
+				$a_data_final["forward"] = $value["forward"];
+				$a_data_final["alias"] = $value["alias"];
+			}
+		}
+			
+		return $a_data_final;			
+	}
+	
+    /**
+     * Método que permite escribir información de un error de aplicación en session
+     * 
+	 * Ejemplo:
+	 * <code>
+	 * <?php
+	 * $PHP4E_Dispatcher = new PHP4E_Dispatcher();
+	 * $error = "Archivo no válido";
+	 * $PHP4E_Dispatcher->pushError($error);
+	 * ?>
+	 * </code> 
+     * 
+     * @access public
+     * @return void
+     */		
+	public function pushError($error){
+		$_SESSION["_error"]=$error;			
+	}
+
+    /**
+     * Método que permite obtener la información de un error de aplicación almacenado en session. El uso de este metodo quita la información almacenada.
+     * 
+	 * Ejemplo:
+	 * <code>
+	 * <?php
+	 * $PHP4E_Dispatcher = new PHP4E_Dispatcher();
+	 * $error = $PHP4E_Dispatcher->popError();
+	 * echo $error;
+	 * ?>
+	 * </code> 
+     * 
+     * @access public
+     * @return object
+     */		
+	public function popError(){		
+		if(isset($_SESSION["_error"])){
+			$error = $_SESSION["_error"];
+			$_SESSION["_error"] = null;	
+		}else{
+			$error = "";
+		}
+		return $error;		
+	}
+
+    /**
+     * Método que permite escribir información de un mensaje usuario de aplicación en session
+     * 
+	 * Ejemplo:
+	 * <code>
+	 * <?php
+	 * $PHP4E_Dispatcher = new PHP4E_Dispatcher();
+	 * $message = "Cliente creado correctamente";
+	 * $PHP4E_Dispatcher->pushMessage($message);
+	 * ?>
+	 * </code> 
+     * 
+     * @access public
+     * @return void
+     */		
+	public function pushMessage($message){
+		$_SESSION["_message"]=$message;			
+	}
+
+    /**
+     * Método que permite obtener la información de un mensaje usuario de aplicación almacenado en session. El uso de este metodo quita la información almacenada.
+     * 
+	 * Ejemplo:
+	 * <code>
+	 * <?php
+	 * $PHP4E_Dispatcher = new PHP4E_Dispatcher();
+	 * $message = $PHP4E_Dispatcher->popMessage();
+	 * echo $message;
+	 * ?>
+	 * </code> 
+     * 
+     * @access public
+     * @return object
+     */		
+	public function popMessage(){
+		if(isset($_SESSION["_message"])){
+			$message = $_SESSION["_message"];
+			$_SESSION["_message"] = null;	
+		}else{
+			$message = "";
+		}
+		return $message;			
+	}
+	
+    /**
+     * Método que permite escribir información anexa al forward normal ya configurado por dispatch_config
+     * 
+	 * Ejemplo:
+	 * <code>
+	 * <?php
+	 * $PHP4E_Dispatcher = new PHP4E_Dispatcher();
+	 * $forward = "&id=1#detail";
+	 * $PHP4E_Dispatcher->pushForward($forward);
+	 * ?>
+	 * </code> 
+     * 
+     * @access public
+     * @return void
+     */		
+	public function pushForward($forward){
+		$_SESSION["_forward"]=$forward;			
+	}
+	
+    /**
+     * Método que permite obtener la información anexa al forward en ejecución. El uso de este metodo quita la información almacenada.
+     * 
+	 * Ejemplo:
+	 * <code>
+	 * <?php
+	 * $PHP4E_Dispatcher = new PHP4E_Dispatcher();
+	 * $forward = $PHP4E_Dispatcher->popForward();
+	 * echo $forward;
+	 * ?>
+	 * </code> 
+     * 
+     * @access public
+     * @return object
+     */		
+	public function popForward(){
+		if(isset($_SESSION["_forward"])){
+			$forward = $_SESSION["_forward"];
+			$_SESSION["_forward"] = null;
+		}else{
+			$forward = "";
+		}	
+		return $forward;		
+	}	
 			
 	private function executeWithoutOnion(){
 		$__action = self::generateStructure(self::getActionRepository());
@@ -273,7 +520,10 @@ class PHP4E_Dispatcher implements Dispatcher{
 		$Filter->execute(self::getAction(), "exit");
 		$__action = self::getForward($__action);
 
-		if($__action["forward"]!=""){
+		$forward = $this->popForward();
+		if($__action["forward"]!="" && $forward!=null && $forward!="" && strlen($forward)>0){
+			header("Location: ./?action=".$__action["forward"].$forward);
+		}elseif($__action["forward"]!=""){
 			$__request = self::getActionById($__action["forward"]);
 			$PHP4E->import($__request["class"]);
 			$Object = new $__request["className"]();
@@ -283,28 +533,33 @@ class PHP4E_Dispatcher implements Dispatcher{
 
 	private function executeWithOnion(){
 		$PHP4E_Onion = new PHP4E_Onion();
-		$__action = self::generateStructure(self::getActionRepository());
 		$__answer = $PHP4E_Onion->isNotExecute(self::getAction());
-		if($__answer){
-			die("ERROR: It cannot execute this action id: ".self::getAction());
-		}else{
-			$PHP4E = new PHP4E();
-			$PHP4E->import($__action["class"]);
-			$Object = new $__action["className"]();
-			$Filter = new PHP4E_Filter();
-			$Filter->execute(self::getAction(), "entry");
-			$Object->$__action["method"]();
-			$Filter->execute(self::getAction(), "exit");				
-			$__action = self::getForward($__action);
-			
-			if($__action["forward"]!=""){
-				$__request = self::getActionById($__action["forward"]);
-				$PHP4E->import($__request["class"]);
-				$Object = new $__request["className"]();
-				$Object->$__request["method"]();
-			}				
-		}	
-		 		
+		if($__answer && $PHP4E_Onion->isUserInRole() == 'none' && strlen($this->getAuthenticationForm())>0){
+			header("Location: ".$this->getAuthenticationForm());
+		}elseif($__answer){
+			$this->setAction($this->getAuthorizationAction());
+			$this->pushError($this->getAuthorizationError());			
+		}
+		
+		$__action = self::generateStructure(self::getActionRepository());
+		$PHP4E = new PHP4E();
+		$PHP4E->import($__action["class"]);
+		$Object = new $__action["className"]();
+		$Filter = new PHP4E_Filter();
+		$Filter->execute(self::getAction(), "entry");
+		$Object->$__action["method"]();
+		$Filter->execute(self::getAction(), "exit");				
+		$__action = self::getForward($__action);
+		
+		$forward = $this->popForward();
+		if($__action["forward"]!="" && $forward!=null && $forward!="" && strlen($forward)>0){
+			header("Location: ./?action=".$__action["forward"].$forward);
+		}elseif($__action["forward"]!=""){
+			$__request = self::getActionById($__action["forward"]);
+			$PHP4E->import($__request["class"]);
+			$Object = new $__request["className"]();
+			$Object->$__request["method"]();
+		}					
 	}		
 	
 	private function generateStructure($xmlActionPath){
@@ -317,34 +572,11 @@ class PHP4E_Dispatcher implements Dispatcher{
 				if(self::getAction()==""){
 					self::setAction("[empty]");
 				}
-				die("ERROR: No exist this action id: ".self::getAction());
+				die("FATAL: No exist this action id: ".self::getAction());
 			}
 		}else{
-			die("ERROR: No exist the xml file in this path: ".$xmlActionPath);	
+			die("FATAL: No exist the xml file in this path: ".$xmlActionPath);	
 		}			
-	}
-	
-	private function getActionById($actionId){
-		$a_data = null;	
-		$a_data_tmp = null;	
-		$a_data_final = null;		
-		$XML_array = self::readXmlResource(self::getActionRepository());
-		
-		foreach ($XML_array as $action): 
-		    $a_data[] = array('id'=>(string)$action['id'],'class'=>(string)$action['class'],'className'=>(string)$action['className'],'method'=>(string)$action['method'],'forward'=>(string)$action['forward']);
-		endforeach;	
-		
-		foreach($a_data as $key => $value){
-			if($value["id"] == $actionId){
-				$a_data_final["id"] = $value["id"];
-				$a_data_final["class"] = $value["class"];
-				$a_data_final["className"] = $value["className"];
-				$a_data_final["method"] = $value["method"];
-				$a_data_final["forward"] = $value["forward"];
-			}
-		}
-			
-		return $a_data_final;			
 	}
 	
 	private function getForward($__action){
@@ -357,10 +589,10 @@ class PHP4E_Dispatcher implements Dispatcher{
 			return $__action;
 		}
 		
-		private function readXmlResource($path){
-			$xml = simplexml_load_file($path);
-			return $xml;			
-		}		
+	private function readXmlResource($path){
+		$xml = simplexml_load_file($path);
+		return $xml;			
+	}		
 	
-	}
+}
 ?>
