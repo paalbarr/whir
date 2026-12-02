@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project name="php4e" default="release">
+<project name="whir" default="release">
 	<property file="build.properties" />
 	
 	<!-- Target: clean -->
@@ -15,15 +15,15 @@
 		<mkdir dir="./build" />
 		<copy todir="./build">
 			<fileset dir=".">
-				<include name="src/cl_codeman_php4e/**" />
+				<include name="src/io_whir/**" />
 			</fileset>
 		</copy>
 	</target>
 
 	<!-- Target: package -->
 	<target name="package" depends="build">
-		<delete file="./lib/php4e.phar" />
-		<pharpackage destfile="./lib/php4e.phar" basedir="./build" compression="gzip" signature="sha1">
+		<delete file="./lib/${project.name}.phar" />
+		<pharpackage destfile="./lib/${project.name}.phar" basedir="./build" compression="gzip" signature="sha1">
 			<fileset dir="./build">
 				<include name="**/**" />
 			</fileset>
@@ -47,10 +47,9 @@
 			</fileset>
 			<filelist dir="." files="index.php" />
 		</copy>
-		<delete dir="./build/src/cl_codeman_php4e" />
+		<delete dir="./build/src/io_whir" />
 		<zip destfile="${project.name}-${project.version}.zip">
 			<fileset dir="./build/">
-				<include name="src/cl_codeman_example/**" />
 				<include name="web-inf/**" />
 				<include name="lib/**" />
 				<include name="index.php" />
@@ -66,8 +65,8 @@
 		<delete dir="./doc" />
 		<mkdir dir="./doc" />
 		<mkdir dir="./tmp" />
-		<phpdoc2 title="API Documentation" destdir="./tmp" template="abstract">
-			<fileset dir="./src/cl_codeman_php4e/core">
+		<phpdoc2 title="API Documentation" destdir="./tmp" template="abstract" pharlocation="./phing/phpDocumentor.phar">
+			<fileset dir="${project.src.core}">
 				<include name="*.php" />
 			</fileset>
 		</phpdoc2>

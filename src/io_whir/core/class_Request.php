@@ -1,18 +1,19 @@
 <?php
-
 include_once ("./interface/class_Request.php");
 
 /**
- * PHP4E_Request
+ * Request
  * 
- * Simple implementación de Request mediante texto, permite sobreescribir los valores recepcionados desde el cliente 
+ * Simple implementacion de Request basada texto, permitiendo sobreescribir los valores 
+ * recepcionados desde el cliente frente a una invocación HTTP
  *  
  * @license http://www.gnu.org/licenses/gpl.html GPL3
  * @author Pablo Albarran <palbarran@codeman.cl>  
- * @version 0.1
+ * @version 0.2
  */
-class PHP4E_Request implements Request {
+class Request implements _Request_ {
 	private $request;
+	private $rawRequest;
 
 	/**
 	 * El contructor acepta como parametro un valor cualquiera, que se asignará al atributo $request. 
@@ -30,34 +31,34 @@ class PHP4E_Request implements Request {
 	}
 
 	/**
-	 * Retorna el valor dispuesto en el objeto PHP4E_Request
+	 * Retorna el valor raw dispuesto en el objeto Request
 	 * 
 	 * Ejemplo:
 	 * <code>
 	 * <?php
-	 * $PHP4E_Request = new PHP4E_Request("Hello World!");
-	 * $request = $PHP4E_Request->getRequest();
-	 * print_r($request);
+	 * $Request = new Request("Hello World!");
+	 * rawRequest = $Request->getRaw();
+	 * print_r(rawRequest);
 	 * ?>
 	 * </code>
 	 * 
 	 * @access public
 	 * @return string	  
 	 */
-	public function getRequest() {
-		return $this->request;
+	public function getRaw() {
+		return $this->rawRequest;
 	}
 
 	/**
-	 * Modificar valor almacenado en objeto PHP4E_Request.
+	 * Modificar valor raw almacenado en objeto Request.
 	 * 
 	 * Ejemplo:
 	 * <code>
 	 * <?php
-	 * $PHP4E_Request = new PHP4E_Request("Hello World!");
-	 * $PHP4E_Request->setRequest($PHP4E_Request->getRequest()." and Girls!");
-	 * $request = $PHP4E_Request->getRequest();
-	 * print_r($request);
+	 * $Request = new Request("Hello World!");
+	 * $Request->setRaw($Request->getRaw()." and Girls!");
+	 * $rawRequest = $Request->getRaw();
+	 * print_r($rawRequest);
 	 * ?>
 	 * </code>
 	 * 
@@ -65,18 +66,18 @@ class PHP4E_Request implements Request {
 	 * @param $response
 	 * @return void	  
 	 */
-	public function setRequest($request) {
-		$this->request = $request;
+	public function setRaw($rawRequest) {
+		$this->rawRequest = $rawRequest;
 	}
 
 	/**
-	 * Devuelve método CRUD asociado a metodo de invocacion HTTP de REST.
+	 * Devuelve método CRUD asociado a metodo de invocacion HTTP de REST dada una peticion en curso.
 	 * 
 	 * Ejemplo:
 	 * <code>
 	 * <?php
-	 * $PHP4E_Request = new PHP4E_Request();
-	 * $method = $PHP4E_Request->getRestfulMethod();
+	 * $Request = new Request();
+	 * $method = $Request->getRestfulMethod();
 	 * print_r($method);
 	 * ?>
 	 * </code>

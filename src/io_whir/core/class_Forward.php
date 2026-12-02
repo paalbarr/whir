@@ -2,7 +2,7 @@
 include_once ("./interface/class_Forward.php");
 
 /**
- * PHP4E_Forward
+ * Forward
  * 
  * Clase que permite sobre escribir el forward configurado en archivo dispatch_config para un action determinado.
  * El forward debe corresponder a un action existente dentro de dispatch_config.
@@ -11,7 +11,7 @@ include_once ("./interface/class_Forward.php");
  * @author Pablo Albarran <palbarran@codeman.cl>   
  * @version 0.2
  */
-class PHP4E_Forward implements Forward {
+class Forward implements _Forward_{
 	private $forward;
 
 	/**
@@ -37,8 +37,8 @@ class PHP4E_Forward implements Forward {
 	 * Ejemplo:
 	 * <code>
 	 * <?php
-	 * $PHP4E_Forward = new PHP4E_Forward("login");
-	 * $forward = $PHP4E_Forward->get();
+	 * $Forward = new Forward("login");
+	 * $forward = $Forward->get();
 	 * print_r($forward);
 	 * ?>
 	 * </code>
@@ -60,9 +60,9 @@ class PHP4E_Forward implements Forward {
 	 * Ejemplo:
 	 * <code>
 	 * <?php
-	 * $PHP4E_Forward = new PHP4E_Forward();
-	 * $PHP4E_Forward->set("login");
-	 * print_r($PHP4E_Forward->get());
+	 * $Forward = new Forward();
+	 * $Forward->set("login");
+	 * print_r($Forward->get());
 	 * ?>
 	 * </code>
 	 * 
@@ -81,11 +81,11 @@ class PHP4E_Forward implements Forward {
 	 * Ejemplo:
 	 * <code>
 	 * <?php
-	 * $PHP4E_Forward = new PHP4E_Forward();
-	 * $PHP4E_Forward->set("login");
-	 * print_r($PHP4E_Forward->get());
-	 * $PHP4E_Forward->clean();
-	 * print_r($PHP4E_Forward->get());
+	 * $Forward = new Forward();
+	 * $Forward->set("login");
+	 * print_r($Forward->get());
+	 * $Forward->clean();
+	 * print_r($Forward->get());
 	 * ?>
 	 * </code>
 	 * 

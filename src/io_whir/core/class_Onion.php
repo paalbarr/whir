@@ -1,9 +1,9 @@
 <?php
-
-include_once "phar://./lib/php4e.phar/src/cl_codeman_php4e/helper/class_XmlToArray.php";
+include_once ("./interface/class_Onion.php");
+include_once "phar://./lib/whir.phar/src/io_whir/helper/class_XmlToArray.php";
 
 /**
- * PHP4E_Onion
+ * Onion
  * 
  * Clase que controla la ejecución de actions dentro de la aplicación dado un rol determinado.
  * 
@@ -11,7 +11,7 @@ include_once "phar://./lib/php4e.phar/src/cl_codeman_php4e/helper/class_XmlToArr
  * @author Pablo Albarran <palbarran@codeman.cl> 
  * @version 0.3
  */
-class PHP4E_Onion {
+class Onion implements _Onion_{
 	
 	private $onionRepository;
 
@@ -35,8 +35,8 @@ class PHP4E_Onion {
 	 * Ejemplo:
 	 * <code>
 	 * <?php
-	 * $PHP4E_Onion = new PHP4E_Onion();
-	 * echo $PHP4E_Onion->isNotExecute($action);
+	 * $Onion = new Onion();
+	 * echo $Onion->isNotExecute($action);
 	 * ?>
 	 * </code>
 	 * 
@@ -71,8 +71,8 @@ class PHP4E_Onion {
 	 * Ejemplo:
 	 * <code>
 	 * <?php
-	 * $PHP4E_Onion = new $PHP4E_Onion();
-	 * echo $PHP4E_Onion->isUserInRole();
+	 * $Onion = new $Onion();
+	 * echo $Onion->isUserInRole();
 	 * ?>
 	 * </code> 
      * 
@@ -93,8 +93,8 @@ class PHP4E_Onion {
 	 * Ejemplo:
 	 * <code>
 	 * <?php
-	 * $PHP4E_Onion = new $PHP4E_Onion();
-	 * print_r ($PHP4E_Onion->getRoles());
+	 * $Onion = new $Onion();
+	 * print_r ($Onion->getRoles());
 	 * ?>
 	 * </code>
 	 *

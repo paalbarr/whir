@@ -2,7 +2,7 @@
 include_once("./interface/class_Dispatcher.php");
 
 /**
- * PHP4E_Dispatcher
+ * Dispatcher
  * 
  * Clase que implementa la ejecución de actions y control de variables transferidas dentro del flujo de ejecución.
  *  
@@ -10,7 +10,7 @@ include_once("./interface/class_Dispatcher.php");
  * @author Pablo Albarran <palbarran@codeman.cl> 
  * @version 0.2
  */
-class PHP4E_Dispatcher implements Dispatcher{
+class Dispatcher implements _Dispatcher_{
 	
 	private $defaultAction;
 	private $withOnion;
@@ -24,7 +24,7 @@ class PHP4E_Dispatcher implements Dispatcher{
 	function __construct($repository="./web-inf/action/dispatch_config.xml"){
 		
 		$this->actionRepository = $repository;
-		$this->forward = new PHP4E_Forward();
+		$this->forward = new Forward();
 
     	return TRUE;
 		
@@ -40,8 +40,8 @@ class PHP4E_Dispatcher implements Dispatcher{
 	 * Ejemplo:
 	 * <code>
 	 * <?php
-	 * $PHP4E_Dispatcher = new PHP4E_Dispatcher();
-	 * print_r($PHP4E_Dispatcher->getDefaultAction());
+	 * $Dispatcher = new Dispatcher();
+	 * print_r($Dispatcher->getDefaultAction());
 	 * ?>
 	 * </code>
      * 
@@ -65,8 +65,8 @@ class PHP4E_Dispatcher implements Dispatcher{
 	 * Ejemplo:
 	 * <code>
 	 * <?php
-	 * $PHP4E_Dispatcher = new PHP4E_Dispatcher();
-	 * print_r($PHP4E_Dispatcher->getAuthorizationError());
+	 * $Dispatcher = new Dispatcher();
+	 * print_r($Dispatcher->getAuthorizationError());
 	 * ?>
 	 * </code>
      * 
@@ -90,8 +90,8 @@ class PHP4E_Dispatcher implements Dispatcher{
 	 * Ejemplo:
 	 * <code>
 	 * <?php
-	 * $PHP4E_Dispatcher = new PHP4E_Dispatcher();
-	 * print_r($PHP4E_Dispatcher->getAuthorizationAction());
+	 * $Dispatcher = new Dispatcher();
+	 * print_r($Dispatcher->getAuthorizationAction());
 	 * ?>
 	 * </code>
      * 
@@ -115,8 +115,8 @@ class PHP4E_Dispatcher implements Dispatcher{
 	 * Ejemplo:
 	 * <code>
 	 * <?php
-	 * $PHP4E_Dispatcher = new PHP4E_Dispatcher();
-	 * print_r($PHP4E_Dispatcher->getAuthenticationForm());
+	 * $Dispatcher = new Dispatcher();
+	 * print_r($Dispatcher->getAuthenticationForm());
 	 * ?>
 	 * </code>
      * 
@@ -140,8 +140,8 @@ class PHP4E_Dispatcher implements Dispatcher{
 	 * Ejemplo:
 	 * <code>
 	 * <?php
-	 * $PHP4E_Dispatcher = new PHP4E_Dispatcher();
-	 * print_r($PHP4E_Dispatcher->getWithOnion());
+	 * $Dispatcher = new Dispatcher();
+	 * print_r($Dispatcher->getWithOnion());
 	 * ?>
 	 * </code>
      * 
@@ -165,8 +165,8 @@ class PHP4E_Dispatcher implements Dispatcher{
 	 * Ejemplo:
 	 * <code>
 	 * <?php
-	 * $PHP4E_Dispatcher = new PHP4E_Dispatcher();
-	 * print_r($PHP4E_Dispatcher->getAction());
+	 * $Dispatcher = new Dispatcher();
+	 * print_r($Dispatcher->getAction());
 	 * ?>
 	 * </code>
      * 
@@ -183,9 +183,9 @@ class PHP4E_Dispatcher implements Dispatcher{
 	 * Ejemplo:
 	 * <code>
 	 * <?php
-	 * $PHP4E_Dispatcher = new PHP4E_Dispatcher();
-	 * $PHP4E_Dispatcher->setAction("login");
-	 * print_r($PHP4E_Dispatcher->getAction());
+	 * $Dispatcher = new Dispatcher();
+	 * $Dispatcher->setAction("login");
+	 * print_r($Dispatcher->getAction());
 	 * ?>
 	 * </code>
      * 
@@ -203,8 +203,8 @@ class PHP4E_Dispatcher implements Dispatcher{
 	 * Ejemplo:
 	 * <code>
 	 * <?php
-	 * $PHP4E_Dispatcher = new PHP4E_Dispatcher();
-	 * print_r($PHP4E_Dispatcher->getActionRepository());
+	 * $Dispatcher = new Dispatcher();
+	 * print_r($Dispatcher->getActionRepository());
 	 * ?>
 	 * </code>
      * 
@@ -221,9 +221,9 @@ class PHP4E_Dispatcher implements Dispatcher{
 	 * Ejemplo:
 	 * <code>
 	 * <?php
-	 * $PHP4E_Dispatcher = new PHP4E_Dispatcher();
-	 * $PHP4E_Dispatcher->setActionRepository("./my/new/path");
-	 * print_r($PHP4E_Dispatcher->getActionRepository());
+	 * $Dispatcher = new Dispatcher();
+	 * $Dispatcher->setActionRepository("./my/new/path");
+	 * print_r($Dispatcher->getActionRepository());
 	 * ?>
 	 * </code> 
      * 
@@ -242,8 +242,8 @@ class PHP4E_Dispatcher implements Dispatcher{
 	 * Ejemplo:
 	 * <code>
 	 * <?php
-	 * $PHP4E_Dispatcher = new PHP4E_Dispatcher();
-	 * $__form = $PHP4E_Dispatcher->buildForm;
+	 * $Dispatcher = new Dispatcher();
+	 * $__form = $Dispatcher->buildForm;
 	 * print_r($_form);
 	 * ?>
 	 * </code> 
@@ -287,8 +287,8 @@ class PHP4E_Dispatcher implements Dispatcher{
 	 * Ejemplo:
 	 * <code>
 	 * <?php
-	 * $PHP4E_Dispatcher = new PHP4E_Dispatcher();
-	 * if($PHP4E_Dispatcher->existActionSet()){
+	 * $Dispatcher = new Dispatcher();
+	 * if($Dispatcher->existActionSet()){
 	 * 	echo "Existe!";
 	 * }els{
 	 * 	echo "No existe!";
@@ -315,10 +315,10 @@ class PHP4E_Dispatcher implements Dispatcher{
 	 * Ejemplo:
 	 * <code>
 	 * <?php
-	 * $PHP4E_Dispatcher = new PHP4E_Dispatcher();
-	 * $__form = $PHP4E_Dispatcher->buildForm();
-	 * $PHP4E_Dispatcher->setAction($__form["action"]);
-	 * $PHP4E_Dispatcher->execute();
+	 * $Dispatcher = new Dispatcher();
+	 * $__form = $Dispatcher->buildForm();
+	 * $Dispatcher->setAction($__form["action"]);
+	 * $Dispatcher->execute();
 	 * ?>
 	 * </code> 
      * 
@@ -339,10 +339,10 @@ class PHP4E_Dispatcher implements Dispatcher{
 	 * Ejemplo:
 	 * <code>
 	 * <?php
-	 * $PHP4E_Dispatcher = new PHP4E_Dispatcher();
-	 * $__form = $PHP4E_Dispatcher->buildForm();
+	 * $Dispatcher = new Dispatcher();
+	 * $__form = $Dispatcher->buildForm();
 	 * echo "<pre>";
-	 * print_r($PHP4E_Dispatcher->getActionById($__form["action"]));
+	 * print_r($Dispatcher->getActionById($__form["action"]));
 	 * ?>
 	 * </code> 
      * 
@@ -379,9 +379,9 @@ class PHP4E_Dispatcher implements Dispatcher{
 	 * Ejemplo:
 	 * <code>
 	 * <?php
-	 * $PHP4E_Dispatcher = new PHP4E_Dispatcher();
+	 * $Dispatcher = new Dispatcher();
 	 * $error = "Archivo no válido";
-	 * $PHP4E_Dispatcher->pushError($error);
+	 * $Dispatcher->pushError($error);
 	 * ?>
 	 * </code> 
      * 
@@ -398,8 +398,8 @@ class PHP4E_Dispatcher implements Dispatcher{
 	 * Ejemplo:
 	 * <code>
 	 * <?php
-	 * $PHP4E_Dispatcher = new PHP4E_Dispatcher();
-	 * $error = $PHP4E_Dispatcher->popError();
+	 * $Dispatcher = new Dispatcher();
+	 * $error = $Dispatcher->popError();
 	 * echo $error;
 	 * ?>
 	 * </code> 
@@ -423,9 +423,9 @@ class PHP4E_Dispatcher implements Dispatcher{
 	 * Ejemplo:
 	 * <code>
 	 * <?php
-	 * $PHP4E_Dispatcher = new PHP4E_Dispatcher();
+	 * $Dispatcher = new Dispatcher();
 	 * $message = "Cliente creado correctamente";
-	 * $PHP4E_Dispatcher->pushMessage($message);
+	 * $Dispatcher->pushMessage($message);
 	 * ?>
 	 * </code> 
      * 
@@ -442,8 +442,8 @@ class PHP4E_Dispatcher implements Dispatcher{
 	 * Ejemplo:
 	 * <code>
 	 * <?php
-	 * $PHP4E_Dispatcher = new PHP4E_Dispatcher();
-	 * $message = $PHP4E_Dispatcher->popMessage();
+	 * $Dispatcher = new Dispatcher();
+	 * $message = $Dispatcher->popMessage();
 	 * echo $message;
 	 * ?>
 	 * </code> 
@@ -467,9 +467,9 @@ class PHP4E_Dispatcher implements Dispatcher{
 	 * Ejemplo:
 	 * <code>
 	 * <?php
-	 * $PHP4E_Dispatcher = new PHP4E_Dispatcher();
+	 * $Dispatcher = new Dispatcher();
 	 * $forward = "&id=1#detail";
-	 * $PHP4E_Dispatcher->pushForward($forward);
+	 * $Dispatcher->pushForward($forward);
 	 * ?>
 	 * </code> 
      * 
@@ -486,8 +486,8 @@ class PHP4E_Dispatcher implements Dispatcher{
 	 * Ejemplo:
 	 * <code>
 	 * <?php
-	 * $PHP4E_Dispatcher = new PHP4E_Dispatcher();
-	 * $forward = $PHP4E_Dispatcher->popForward();
+	 * $Dispatcher = new Dispatcher();
+	 * $forward = $Dispatcher->popForward();
 	 * echo $forward;
 	 * ?>
 	 * </code> 
@@ -507,11 +507,11 @@ class PHP4E_Dispatcher implements Dispatcher{
 			
 	private function executeWithoutOnion(){
 		$__action = self::generateStructure(self::getActionRepository());
-		$PHP4E = new PHP4E();
-		$PHP4E->import($__action["class"]);
+		$Whir = new Whir();
+		$Whir->import($__action["class"]);
 		$Object = new $__action["className"]();
 
-		$Filter = new PHP4E_Filter();
+		$Filter = new Filter();
 		$Filter->execute(self::getAction(), "entry");
 		$Object->$__action["method"]();
 		$Filter->execute(self::getAction(), "exit");
@@ -522,16 +522,16 @@ class PHP4E_Dispatcher implements Dispatcher{
 			header("Location: ./?action=".$__action["forward"].$forward);
 		}elseif($__action["forward"]!=""){
 			$__request = self::getActionById($__action["forward"]);
-			$PHP4E->import($__request["class"]);
+			$Whir->import($__request["class"]);
 			$Object = new $__request["className"]();
 			$Object->$__request["method"]();
 		}			
 	}
 
 	private function executeWithOnion(){
-		$PHP4E_Onion = new PHP4E_Onion();
-		$__answer = $PHP4E_Onion->isNotExecute(self::getAction());
-		if($__answer && $PHP4E_Onion->isUserInRole() == 'none' && strlen($this->getAuthenticationForm())>0){
+		$Onion = new Onion();
+		$__answer = $Onion->isNotExecute(self::getAction());
+		if($__answer && $Onion->isUserInRole() == 'none' && strlen($this->getAuthenticationForm())>0){
 			header("Location: ".$this->getAuthenticationForm());
 		}elseif($__answer){
 			$this->setAction($this->getAuthorizationAction());
@@ -539,10 +539,10 @@ class PHP4E_Dispatcher implements Dispatcher{
 		}
 		
 		$__action = self::generateStructure(self::getActionRepository());
-		$PHP4E = new PHP4E();
-		$PHP4E->import($__action["class"]);
+		$Whir = new Whir();
+		$Whir->import($__action["class"]);
 		$Object = new $__action["className"]();
-		$Filter = new PHP4E_Filter();
+		$Filter = new Filter();
 		$Filter->execute(self::getAction(), "entry");
 		$Object->$__action["method"]();
 		$Filter->execute(self::getAction(), "exit");				
@@ -553,7 +553,7 @@ class PHP4E_Dispatcher implements Dispatcher{
 			header("Location: ./?action=".$__action["forward"].$forward);
 		}elseif($__action["forward"]!=""){
 			$__request = self::getActionById($__action["forward"]);
-			$PHP4E->import($__request["class"]);
+			$Whir->import($__request["class"]);
 			$Object = new $__request["className"]();
 			$Object->$__request["method"]();
 		}					

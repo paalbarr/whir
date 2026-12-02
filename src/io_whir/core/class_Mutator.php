@@ -1,10 +1,10 @@
 <?php
-
-include_once "phar://./lib/php4e.phar/src/cl_codeman_php4e/helper/class_XmlToArray.php";
-include_once "phar://./lib/php4e.phar/src/cl_codeman_php4e/core/class_Annotations.php";
+include_once ("./interface/class_Mutator.php");
+include_once "phar://./lib/whir.phar/src/io_whir/helper/class_XmlToArray.php";
+include_once "phar://./lib/whir.phar/src/io_whir/core/class_Annotations.php";
 
 /**
- * PHP4E_Mutator
+ * Mutator
  * 
  * Clase que permite transformar los valores de un objeto a partir de sus anotaciones
  * 
@@ -12,7 +12,7 @@ include_once "phar://./lib/php4e.phar/src/cl_codeman_php4e/core/class_Annotation
  * @author Pablo Albarran <palbarran@codeman.cl> 
  * @version 0.1
  */
-class PHP4E_Mutator {
+class Mutator implements _Mutator_{
 	
 	private $Reflection;
 	private $_form;
@@ -37,9 +37,9 @@ class PHP4E_Mutator {
 	 * Ejemplo:
 	 * <code>
 	 * <?php
-	 * $Dispatcher = new PHP4E_Dispatcher();
+	 * $Dispatcher = new Dispatcher();
 	 * $Reflection = new ReflectionAnnotatedClass('Client');//clase que contiene las annotations
-	 * $Mutator = new PHP4E_Mutator($Reflection);
+	 * $Mutator = new Mutator($Reflection);
 	 * $_form = $Dispatcher->buildForm();
 	 * $Mutator->setForm($_form);
 	 * ?>
@@ -58,9 +58,9 @@ class PHP4E_Mutator {
 	 * Ejemplo:
 	 * <code>
 	 * <?php
-	 * $Dispatcher = new PHP4E_Dispatcher();
+	 * $Dispatcher = new Dispatcher();
 	 * $Reflection = new ReflectionAnnotatedClass('Client');//clase que contiene las annotations
-	 * $Mutator = new PHP4E_Mutator($Reflection, $Dispatcher->buildForm());
+	 * $Mutator = new Mutator($Reflection, $Dispatcher->buildForm());
 	 * echo "<pre>";
 	 * print_r($Mutator->getForm());
 	 * ?>
@@ -79,9 +79,9 @@ class PHP4E_Mutator {
 	 * Ejemplo:
 	 * <code>
 	 * <?php
-	 * $Dispatcher = new PHP4E_Dispatcher();
+	 * $Dispatcher = new Dispatcher();
 	 * $Reflection = new ReflectionAnnotatedClass('Client');//clase que contiene las annotations
-	 * $Mutator = new PHP4E_Mutator($Reflection, $Dispatcher->buildForm());
+	 * $Mutator = new Mutator($Reflection, $Dispatcher->buildForm());
 	 * echo "<pre>";
 	 * print_r($Mutator->doMutate());
 	 * ?>
@@ -108,9 +108,9 @@ class PHP4E_Mutator {
 	 * Ejemplo:
 	 * <code>
 	 * <?php
-	 * $Dispatcher = new PHP4E_Dispatcher();
+	 * $Dispatcher = new Dispatcher();
 	 * $Reflection = new ReflectionAnnotatedClass('Client');//clase que contiene las annotations
-	 * $Mutator = new PHP4E_Mutator($Reflection, $Dispatcher->buildForm());
+	 * $Mutator = new Mutator($Reflection, $Dispatcher->buildForm());
 	 * echo "<pre>";
 	 * print_r($Mutator->toArray());
 	 * ?>

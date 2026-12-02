@@ -1,16 +1,16 @@
 <?php
 
 /**
- * PHP4E
+ * Whir
  * 
- * Clase que contiene métodos utilitarios para el desarrollo con PHP4E, permite el acceso a los datos 
+ * Clase que contiene métodos utilitarios para el desarrollo con Whir, permite el acceso a los datos 
  * almacenados en documento manifest.xml como tambien importar clases al ambiente de desarrollo.
  * 
  * @license http://www.gnu.org/licenses/gpl.html GPL3
  * @author Pablo Albarran <palbarran@codeman.cl> 
- * @version 0.2
+ * @version 0.3
  */
-class PHP4E {
+class Whir {
 
 	function __construct() {
 		return TRUE;
@@ -29,8 +29,8 @@ class PHP4E {
 	 * Ejemplo:
 	 * <code>
 	 * <?php
-	 * $PHP4E = new PHP4E();
-	 * $PHP4E->import(src.este.es.el.path.archivo); //path base concatenado como src/este/es/el/path/archivo.php
+	 * $Whir = new Whir();
+	 * $Whir->import(src.este.es.el.path.archivo); //path base concatenado como src/este/es/el/path/archivo.php
 	 * ?>
 	 * </code>
 	 * 
@@ -108,8 +108,8 @@ class PHP4E {
 	 * Ejemplo:
 	 * <code>
 	 * <?php
-	 * $PHP4E = new PHP4E();
-	 * $appName = $PHP4E->getManifest_Name();
+	 * $Whir = new Whir();
+	 * $appName = $Whir->getManifest_Name();
 	 * echo $appName;
 	 * ?>
 	 * </code>
@@ -135,8 +135,8 @@ class PHP4E {
 	 * Ejemplo:
 	 * <code>
 	 * <?php
-	 * $PHP4E = new PHP4E();
-	 * $appPath = $PHP4E->getManifest_Path();
+	 * $Whir = new Whir();
+	 * $appPath = $Whir->getManifest_Path();
 	 * echo $appPath;
 	 * ?>
 	 * </code>
@@ -161,8 +161,8 @@ class PHP4E {
 	 * Ejemplo:
 	 * <code>
 	 * <?php
-	 * $PHP4E = new PHP4E();
-	 * $appHost = $PHP4E->getManifest_Host();
+	 * $Whir = new Whir();
+	 * $appHost = $Whir->getManifest_Host();
 	 * echo $appHost;
 	 * ?>
 	 * </code>
@@ -188,8 +188,8 @@ class PHP4E {
 	 * Ejemplo:
 	 * <code>
 	 * <?php
-	 * $PHP4E = new PHP4E();
-	 * $appUri = $PHP4E->getManifest_Uri();
+	 * $Whir = new Whir();
+	 * $appUri = $Whir->getManifest_Uri();
 	 * echo $appUri;
 	 * ?>
 	 * </code>
@@ -214,8 +214,8 @@ class PHP4E {
 	 * Ejemplo:
 	 * <code>
 	 * <?php
-	 * $PHP4E = new PHP4E();
-	 * $appPort = $PHP4E->getManifest_Port();
+	 * $Whir = new Whir();
+	 * $appPort = $Whir->getManifest_Port();
 	 * echo $appPort;
 	 * ?>
 	 * </code>
@@ -240,8 +240,8 @@ class PHP4E {
 	 * Ejemplo:
 	 * <code>
 	 * <?php
-	 * $PHP4E = new PHP4E();
-	 * $appDateRelease = $PHP4E->getManifest_Date();
+	 * $Whir = new Whir();
+	 * $appDateRelease = $Whir->getManifest_Date();
 	 * echo $appDateRelease;
 	 * ?>
 	 * </code>
@@ -266,8 +266,8 @@ class PHP4E {
 	 * Ejemplo:
 	 * <code>
 	 * <?php
-	 * $PHP4E = new PHP4E();
-	 * $appVersion = $PHP4E->getManifest_Version();
+	 * $Whir = new Whir();
+	 * $appVersion = $Whir->getManifest_Version();
 	 * echo $appVersion;
 	 * ?>
 	 * </code>
@@ -292,8 +292,8 @@ class PHP4E {
 	 * Ejemplo:
 	 * <code>
 	 * <?php
-	 * $PHP4E = new PHP4E();
-	 * $appAuthor = $PHP4E->getManifest_Author();
+	 * $Whir = new Whir();
+	 * $appAuthor = $Whir->getManifest_Author();
 	 * echo $appAuthor;
 	 * ?>
 	 * </code>
@@ -318,8 +318,8 @@ class PHP4E {
 	 * Ejemplo:
 	 * <code>
 	 * <?php
-	 * $PHP4E = new PHP4E();
-	 * $appCommentRelease = $PHP4E->getManifest_Comment();
+	 * $Whir = new Whir();
+	 * $appCommentRelease = $Whir->getManifest_Comment();
 	 * echo $appCommentRelease;
 	 * ?>
 	 * </code>

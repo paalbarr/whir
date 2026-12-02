@@ -1,9 +1,9 @@
 <?php
-include_once "phar://./lib/php4e.phar/src/cl_codeman_php4e/plugin/class_ReadBean.php";
-include_once "phar://./lib/php4e.phar/src/cl_codeman_php4e/core/class_PHP4E_Properties.php";
+include_once "phar://./lib/whir.phar/src/io_whir/plugin/class_ReadBean.php";
+include_once "phar://./lib/whir.phar/src/io_whir/core/class_Properties.php";
 
 /**
- * PHP4E_GenericDAO
+ * GenericDAO
  * 
  * Clase que permite implementar de forma genérica un DAO para el almacenamiento de objetos PDO. Su funcionamiento está dado por la existencia del archivo 
  * ./web-inf/system.properties con los valores: DB_TYPE, DB_HOST, DB_NAME, DB_USER, DB_PASSWORD
@@ -12,14 +12,14 @@ include_once "phar://./lib/php4e.phar/src/cl_codeman_php4e/core/class_PHP4E_Prop
  * @author Pablo Albarran <palbarran@codeman.cl>   
  * @version 0.2
  */
-class PHP4E_GenericDAO {
+class GenericDAO {
 
-	private $PHP4E_Properties;
+	private $Properties;
 	private $dns;
 
 	function __construct() {
-		$this->PHP4E_Properties = new PHP4E_Properties();
-		$this->dns = $this->PHP4E_Properties->get("DB_TYPE") . ':host=' . $this->PHP4E_Properties->get("DB_HOST") . ';dbname=' . $this->PHP4E_Properties->get("DB_NAME") . '';
+		$this->Properties = new Properties();
+		$this->dns = $this->Properties->get("DB_TYPE") . ':host=' . $this->Properties->get("DB_HOST") . ';dbname=' . $this->Properties->get("DB_NAME") . '';
 		return TRUE;
 	}
 
@@ -33,10 +33,10 @@ class PHP4E_GenericDAO {
 	 * Ejemplo:
 	 * <code>
 	 * <?php
-	 * $PHP4E_Dispatcher = new $PHP4E_Dispatcher();
+	 * $Dispatcher = new $Dispatcher();
 	 * $pdo = new ClientPDO();
-	 * $dao = new PHP4E_GenericDAO();
-	 * $id = $dao->save($dao->setPDO($pdo, $PHP4E_Dispatcher->buildForm()));
+	 * $dao = new GenericDAO();
+	 * $id = $dao->save($dao->setPDO($pdo, $Dispatcher->buildForm()));
 	 * if($id===FALSE){
 	 * 	echo "No se almaceno nada!";
 	 * }else{
@@ -52,7 +52,7 @@ class PHP4E_GenericDAO {
 	public function save($pdo) {
 
 		try {
-			R :: setup($this->dns, $this->PHP4E_Properties->get("DB_USER"), $this->PHP4E_Properties->get("DB_PASSWORD"));
+			R :: setup($this->dns, $this->Properties->get("DB_USER"), $this->Properties->get("DB_PASSWORD"));
 			$object = R :: dispense(strtolower(get_class($pdo)));
 
 			//set data
@@ -78,10 +78,10 @@ class PHP4E_GenericDAO {
 	 * Ejemplo:
 	 * <code>
 	 * <?php
-	 * $PHP4E_Dispatcher = new $PHP4E_Dispatcher();
+	 * $Dispatcher = new $Dispatcher();
 	 * $pdo = new ClientPDO();
-	 * $dao = new PHP4E_GenericDAO();
-	 * $id = $dao->update($dao->setPDO($pdo, $PHP4E_Dispatcher->buildForm()));
+	 * $dao = new GenericDAO();
+	 * $id = $dao->update($dao->setPDO($pdo, $Dispatcher->buildForm()));
 	 * if($id===FALSE){
 	 * 	echo "No se actualizo nada!";
 	 * }else{
@@ -97,7 +97,7 @@ class PHP4E_GenericDAO {
 	public function update($pdo, $id) {
 
 		try {
-			R :: setup($this->dns, $this->PHP4E_Properties->get("DB_USER"), $this->PHP4E_Properties->get("DB_PASSWORD"));
+			R :: setup($this->dns, $this->Properties->get("DB_USER"), $this->Properties->get("DB_PASSWORD"));
 			$object = R :: dispense(strtolower(get_class($pdo)));
 
 			//set data
@@ -124,10 +124,10 @@ class PHP4E_GenericDAO {
 	 * Ejemplo:
 	 * <code>
 	 * <?php
-	 * $PHP4E_Dispatcher = new $PHP4E_Dispatcher();
+	 * $Dispatcher = new $Dispatcher();
 	 * $pdo = new ClientPDO();
-	 * $dao = new PHP4E_GenericDAO();
-	 * $_form = $PHP4E_Dispatcher->buildForm();
+	 * $dao = new GenericDAO();
+	 * $_form = $Dispatcher->buildForm();
 	 * if($dao->delete($pdo, $_form["id"])){
 	 * 	echo "Objeto eliminado!";
 	 * }else{
@@ -143,7 +143,7 @@ class PHP4E_GenericDAO {
 	public function delete($pdo, $id) {
 
 		try {
-			R :: setup($this->dns, $this->PHP4E_Properties->get("DB_USER"), $this->PHP4E_Properties->get("DB_PASSWORD"));
+			R :: setup($this->dns, $this->Properties->get("DB_USER"), $this->Properties->get("DB_PASSWORD"));
 			$object = R::load(strtolower(get_class($pdo)),$id);
 			R::trash($object);
 			R :: close();
@@ -162,10 +162,10 @@ class PHP4E_GenericDAO {
 	 * Ejemplo:
 	 * <code>
 	 * <?php
-	 * $PHP4E_Dispatcher = new $PHP4E_Dispatcher();
+	 * $Dispatcher = new $Dispatcher();
 	 * $pdo = new ClientPDO();
-	 * $dao = new PHP4E_GenericDAO();
-	 * $_form = $PHP4E_Dispatcher->buildForm();
+	 * $dao = new GenericDAO();
+	 * $_form = $Dispatcher->buildForm();
 	 * if($dao->delete($dao->setPDO($pdo, $_form))){
 	 * 	echo "Objeto eliminado!";
 	 * }else{
@@ -181,7 +181,7 @@ class PHP4E_GenericDAO {
 	public function deleteBy($pdo) {
 
 		try {
-			R :: setup($this->dns, $this->PHP4E_Properties->get("DB_USER"), $this->PHP4E_Properties->get("DB_PASSWORD"));
+			R :: setup($this->dns, $this->Properties->get("DB_USER"), $this->Properties->get("DB_PASSWORD"));
 			//get data
 			$q = "";
 			foreach ($pdo->get() as $attr => $value) {
@@ -214,10 +214,10 @@ class PHP4E_GenericDAO {
 	 * Ejemplo:
 	 * <code>
 	 * <?php
-	 * $PHP4E_Dispatcher = new $PHP4E_Dispatcher();
+	 * $Dispatcher = new $Dispatcher();
 	 * $pdo = new ClientPDO();
-	 * $dao = new PHP4E_GenericDAO();
-	 * $_form = $PHP4E_Dispatcher->buildForm();
+	 * $dao = new GenericDAO();
+	 * $_form = $Dispatcher->buildForm();
 	 * $object = $dao->get($pdo, $_form["id"]);
 	 * if($id===FALSE){
 	 * 	echo "No se pudo obtener el objeto!";
@@ -235,7 +235,7 @@ class PHP4E_GenericDAO {
 	public function get($pdo, $id) {
 
 		try {
-			R :: setup($this->dns, $this->PHP4E_Properties->get("DB_USER"), $this->PHP4E_Properties->get("DB_PASSWORD"));
+			R :: setup($this->dns, $this->Properties->get("DB_USER"), $this->Properties->get("DB_PASSWORD"));
 			$object = R::load(strtolower(get_class($pdo)),$id);
 			R :: close();
 			return $object;
@@ -254,7 +254,7 @@ class PHP4E_GenericDAO {
 	 * <code>
 	 * <?php
 	 * $pdo = new ClientPDO();
-	 * $dao = new PHP4E_GenericDAO();
+	 * $dao = new GenericDAO();
 	 * $_result = $dao->getAll($pdo);
 	 * if($id===FALSE){
 	 * 	echo "No se pudo obtener la colección de datos!";
@@ -271,7 +271,7 @@ class PHP4E_GenericDAO {
 	 */
 	public function getAll($pdo){
 		try {
-			R :: setup($this->dns, $this->PHP4E_Properties->get("DB_USER"), $this->PHP4E_Properties->get("DB_PASSWORD"));
+			R :: setup($this->dns, $this->Properties->get("DB_USER"), $this->Properties->get("DB_PASSWORD"));
 			$all = R::findAll(strtolower(get_class($pdo)));
 			R :: close();
 			return $all;
@@ -291,7 +291,7 @@ class PHP4E_GenericDAO {
 	 * <?php
 	 * $pdo = new ClientPDO();
 	 * $pdo->name = 'Pablo';
-	 * $dao = new PHP4E_GenericDAO();
+	 * $dao = new GenericDAO();
 	 * $_result = $dao->getBy($pdo);
 	 * if($id===FALSE){
 	 * 	echo "No se pudo obtener una colección de datos!";
@@ -309,7 +309,7 @@ class PHP4E_GenericDAO {
 	public function getBy($pdo, $order="") {
 
 		try {
-			R :: setup($this->dns, $this->PHP4E_Properties->get("DB_USER"), $this->PHP4E_Properties->get("DB_PASSWORD"));
+			R :: setup($this->dns, $this->Properties->get("DB_USER"), $this->Properties->get("DB_PASSWORD"));
 			
 			//get data
 			$q = "";
@@ -349,7 +349,7 @@ class PHP4E_GenericDAO {
 	 * <?php
 	 * $pdo = new ClientPDO();
 	 * $pdo->name = 'Pablo';
-	 * $dao = new PHP4E_GenericDAO();
+	 * $dao = new GenericDAO();
 	 * $_result = $dao->find($pdo, 'name');
 	 * if($id===FALSE){
 	 * 	echo "No se pudo obtener una colección de datos!";
@@ -367,7 +367,7 @@ class PHP4E_GenericDAO {
 	public function find($pdo, $order="") {
 
 		try {
-			R :: setup($this->dns, $this->PHP4E_Properties->get("DB_USER"), $this->PHP4E_Properties->get("DB_PASSWORD"));
+			R :: setup($this->dns, $this->Properties->get("DB_USER"), $this->Properties->get("DB_PASSWORD"));
 			
 			//get data
 			$q = "";
@@ -401,7 +401,7 @@ class PHP4E_GenericDAO {
 	public function getByLimit($pdo, $limit, $order="") {
 
 		try {
-			R :: setup($this->dns, $this->PHP4E_Properties->get("DB_USER"), $this->PHP4E_Properties->get("DB_PASSWORD"));
+			R :: setup($this->dns, $this->Properties->get("DB_USER"), $this->Properties->get("DB_PASSWORD"));
 			
 			//get data
 			$q = "";
@@ -435,7 +435,7 @@ class PHP4E_GenericDAO {
 	public function getByLimitDesc($pdo, $limit, $order="") {
 
 		try {
-			R :: setup($this->dns, $this->PHP4E_Properties->get("DB_USER"), $this->PHP4E_Properties->get("DB_PASSWORD"));
+			R :: setup($this->dns, $this->Properties->get("DB_USER"), $this->Properties->get("DB_PASSWORD"));
 			
 			//get data
 			$q = "";
@@ -475,7 +475,7 @@ class PHP4E_GenericDAO {
 	 * $pdo = new ClientPDO();
 	 * $pdo->name = 'Pablo';
 	 * $_unique = array('name');
-	 * $dao = new PHP4E_GenericDAO();
+	 * $dao = new GenericDAO();
 	 * $_result = $dao->getBy($pdo, $_unique);
 	 * if($id===FALSE){
 	 * 	echo "Objeto no existe!";
@@ -492,7 +492,7 @@ class PHP4E_GenericDAO {
 	public function isExist($pdo, $_unique) {
 
 		try {
-			R :: setup($this->dns, $this->PHP4E_Properties->get("DB_USER"), $this->PHP4E_Properties->get("DB_PASSWORD"));
+			R :: setup($this->dns, $this->Properties->get("DB_USER"), $this->Properties->get("DB_PASSWORD"));
 			
 			//get data
 			$q = "";
@@ -524,7 +524,7 @@ class PHP4E_GenericDAO {
 	public function countBy($pdo) {
 
 		try {
-			R :: setup($this->dns, $this->PHP4E_Properties->get("DB_USER"), $this->PHP4E_Properties->get("DB_PASSWORD"));
+			R :: setup($this->dns, $this->Properties->get("DB_USER"), $this->Properties->get("DB_PASSWORD"));
 			
 			//get data
 			$q = "";
@@ -561,7 +561,7 @@ class PHP4E_GenericDAO {
 	 * <?php
 	 * $pdo = new ClientPDO();
 	 * $_form = array('name'=>'Pablo', 'last_name'=>'Albarran');
-	 * $dao = new PHP4E_GenericDAO();
+	 * $dao = new GenericDAO();
 	 * $pdo = $dao->setPDO($pdo, $_form);
 	 * echo "<pre>";
 	 * print_r($pdo);
@@ -590,7 +590,7 @@ class PHP4E_GenericDAO {
 	 * <code>
 	 * <?php
 	 * $pdo = new ClientPDO();
-	 * $dao = new PHP4E_GenericDAO();
+	 * $dao = new GenericDAO();
 	 * $pdo = $dao->setPDO_Object($pdo, $dao->get($pdo, "1"));
 	 * echo "<pre>";
 	 * print_r($pdo);

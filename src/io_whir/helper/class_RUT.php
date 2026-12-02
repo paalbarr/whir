@@ -11,7 +11,6 @@
  * @version 1.0
  * @package API
  */
-
 class RUT {
 
 	const FORMATO_CARNET = 1; //Ejemplo 12.345.678-9

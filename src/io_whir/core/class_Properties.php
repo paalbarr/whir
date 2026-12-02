@@ -1,7 +1,8 @@
 <?php
+include_once ("./interface/class_Properties.php");
 
 /**
- * PHP4E_Properties
+ * Properties
  * 
  * Clase que permite obtener el valor de una propiedad almacenada en un archivo .properties
  * 
@@ -9,7 +10,7 @@
  * @author Pablo Albarran <palbarran@codeman.cl>   
  * @version 0.1
  */
-class PHP4E_Properties{
+class Properties implements _Properties_{
 	
 	private $file;
 
@@ -38,8 +39,8 @@ class PHP4E_Properties{
 	 * Ejemplo:
 	 * <code>
 	 * <?php
-	 * $PHP4E_Properties = new PHP4E_Properties();
-	 * echo $PHP4E_Properties->get("MY_NAME");
+	 * $Properties = new Properties();
+	 * echo $Properties->get("MY_NAME");
 	 * ?>
 	 * </code>
 	 * 

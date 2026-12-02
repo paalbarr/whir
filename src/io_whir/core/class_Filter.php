@@ -1,9 +1,8 @@
 <?php
-	
 include_once("./interface/class_Filter.php");
 
 /**
- * PHP4E_Filter
+ * Filter
  * 
  * Clase que implementa filtrado de actions en ejecución permitiendo intervenir el flujo según la
  * configuración establecida en archivo filter_config.
@@ -12,7 +11,7 @@ include_once("./interface/class_Filter.php");
  * @author Pablo Albarran <palbarran@codeman.cl> 
  * @version 0.2
  */
-class PHP4E_Filter implements Filter{
+class Filter implements _Filter_{
 	
 	private $extetionRepository;
 	
@@ -36,8 +35,8 @@ class PHP4E_Filter implements Filter{
 	 * Ejemplo:
 	 * <code>
 	 * <?php
-	 * $PHP4E_Filter = new PHP4E_Filter();
-	 * print_r($PHP4E_Filter->getExtentionRespository());
+	 * $Filter = new Filter();
+	 * print_r($Filter->getExtentionRespository());
 	 * ?>
 	 * </code>
      * 
@@ -54,9 +53,9 @@ class PHP4E_Filter implements Filter{
 	 * Ejemplo:
 	 * <code>
 	 * <?php
-	 * $PHP4E_Filter = new PHP4E_Filter();
-	 * $PHP4E_Filter->setExtentionRespository("./my/path");
-	 * print_r($PHP4E_Filter->getExtentionRespository());
+	 * $Filter = new Filter();
+	 * $Filter->setExtentionRespository("./my/path");
+	 * print_r($Filter->getExtentionRespository());
 	 * ?>
 	 * </code>
      * 
@@ -74,8 +73,8 @@ class PHP4E_Filter implements Filter{
 	 * Ejemplo:
 	 * <code>
 	 * <?php
-	 * $PHP4E_Filter = new PHP4E_Filter();
-	 * echo $PHP4E_Filter->existFilterSet();
+	 * $Filter = new Filter();
+	 * echo $Filter->existFilterSet();
 	 * ?>
 	 * </code>
      * 
@@ -98,8 +97,8 @@ class PHP4E_Filter implements Filter{
 	 * Ejemplo:
 	 * <code>
 	 * <?php
-	 * $PHP4E_Filter = new PHP4E_Filter();
-	 * $PHP4E_Filter->execute("login", "entry");
+	 * $Filter = new Filter();
+	 * $Filter->execute("login", "entry");
 	 * ?>
 	 * </code>
      * 
@@ -109,9 +108,9 @@ class PHP4E_Filter implements Filter{
      */			
 	public function execute($action, $type){
 		$__extention = self::generateStructure($action, $type);
-		$PHP4E = new PHP4E();
+		$Whir = new Whir();
 		if($__extention["class"]!=""){
-			$PHP4E->import($__extention["class"]);
+			$Whir->import($__extention["class"]);
 			$Object = new $__extention["className"]();
 			$Object->$__extention["method"]();
 		}		

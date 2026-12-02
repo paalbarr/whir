@@ -1,19 +1,19 @@
 <?php
-
-include_once "phar://./lib/php4e.phar/src/cl_codeman_php4e/helper/class_XmlToArray.php";
-include_once "phar://./lib/php4e.phar/src/cl_codeman_php4e/core/class_Annotations.php";
-include_once "phar://./lib/php4e.phar/src/cl_codeman_php4e/helper/class_RUT.php";
+include_once ("./interface/class_Validator.php");
+include_once "phar://./lib/whir.phar/src/io_whir/helper/class_XmlToArray.php";
+include_once "phar://./lib/whir.phar/src/io_whir/core/class_Annotations.php";
+include_once "phar://./lib/whir.phar/src/io_whir/helper/class_RUT.php";
 
 /**
- * PHP4E_Validator
+ * Validator
  * 
  * Clase que permite validar la definición de datos de un objeto a partir de sus anotaciones
  * 
  * @license http://www.gnu.org/licenses/gpl.html GPL3
  * @author Pablo Albarran <palbarran@codeman.cl> 
- * @version 0.1
+ * @version 0.2
  */
-class PHP4E_Validator {
+class Validator implements _Validator_{
 	
 	public static $alpha = '|^[a-zA-ZáéíóúÁÉÍÓÚñÑ.,;:_\(\)\&\*\$\\-\+\/]+(\s*[a-zA-ZáéíóúÁÉÍÓÚñÑ.,;:_\(\)\&\*\$\\-\+\/]*)*[a-zA-ZáéíóúÁÉÍÓÚñÑ.,;:_\(\)\&\*\$\-\+\/]+$|';
 	public static $alphanumeric = '|^[0-9a-zA-ZáéíóúÁÉÍÓÚñÑ.,;:_\(\)\&\*\$\\-\+\/]+(\s*[0-9a-zA-ZáéíóúÁÉÍÓÚñÑ.,;:_\(\)\&\*\$\\-\+\/]*)*[0-9a-zA-ZáéíóúÁÉÍÓÚñÑ.,;:_\(\)\&\*\$\-\+\/]+$|';
@@ -48,9 +48,9 @@ class PHP4E_Validator {
 	 * Ejemplo:
 	 * <code>
 	 * <?php
-	 * $Dispatcher = new PHP4E_Dispatcher();
+	 * $Dispatcher = new Dispatcher();
 	 * $Reflection = new ReflectionAnnotatedClass('Client');//clase que contiene las annotations
-	 * $Validator = new PHP4E_Validator($Reflection, $Dispatcher->buildForm());
+	 * $Validator = new Validator($Reflection, $Dispatcher->buildForm());
 	 * echo "<pre>";
 	 * print_r($Validator->doValidate());
 	 * ?>
@@ -85,9 +85,9 @@ class PHP4E_Validator {
 	 * Ejemplo:
 	 * <code>
 	 * <?php
-	 * $Dispatcher = new PHP4E_Dispatcher();
+	 * $Dispatcher = new Dispatcher();
 	 * $Reflection = new ReflectionAnnotatedClass('Client');//clase que contiene las annotations
-	 * $Validator = new PHP4E_Validator($Reflection, $Dispatcher->buildForm());
+	 * $Validator = new Validator($Reflection, $Dispatcher->buildForm());
 	 * echo "<pre>";
 	 * print_r($Validator->getUnique());
 	 * ?>
@@ -119,7 +119,7 @@ class PHP4E_Validator {
 	 * $Pivot->name = "Juan";
 	 * $Compared = new Client();//clase PDO
 	 * $Pivot->name = "Pablo";
-	 * $Validator = new PHP4E_Validator();
+	 * $Validator = new Validator();
 	 * echo "Igualdad: ".$Validator->areEqual($Pivot, $Compared);
 	 * ?>
 	 * </code>

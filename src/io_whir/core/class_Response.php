@@ -1,9 +1,8 @@
 <?php
-
 include_once ("./interface/class_Response.php");
 
 /**
- * PHP4E_Response
+ * Response
  * 
  * Simple implementación de Response mediante texto, enmascara la ejecución <echo> del contenido almacenado 
  * en atributo $response.
@@ -12,7 +11,7 @@ include_once ("./interface/class_Response.php");
  * @author Pablo Albarran <palbarran@codeman.cl>  
  * @version 0.2
  */
-class PHP4E_Response implements Response {
+class Response implements _Response_ {
 	private $response;
 
 	/**
@@ -31,13 +30,13 @@ class PHP4E_Response implements Response {
 	}
 
 	/**
-	 * Retorna el valor dispuesto en el objeto PHP4E_Response
+	 * Retorna el valor dispuesto en el objeto Response
 	 * 
 	 * Ejemplo:
 	 * <code>
 	 * <?php
-	 * $PHP4E_Response = new PHP4E_Response("Hello World!");
-	 * $response = $PHP4E_Response->getResponse();
+	 * $Response = new Response("Hello World!");
+	 * $response = $Response->getResponse();
 	 * print_r($response);
 	 * ?>
 	 * </code>
@@ -45,19 +44,19 @@ class PHP4E_Response implements Response {
 	 * @access public
 	 * @return string	  
 	 */
-	public function getResponse() {
+	public function get() {
 		return $this->response;
 	}
 
 	/**
-	 * Modificar valor almacenado en objeto PHP4E_Response.
+	 * Modificar valor almacenado en objeto Response.
 	 * 
 	 * Ejemplo:
 	 * <code>
 	 * <?php
-	 * $PHP4E_Response = new PHP4E_Response("Hello World!");
-	 * $PHP4E_Response->setResponse($PHP4E_Response->getResponse()." and Girls!");
-	 * $response = $PHP4E_Response->getResponse();
+	 * $Response = new Response("Hello World!");
+	 * $Response->set($Response->get()." and Girls!");
+	 * $response = $Response->get();
 	 * print_r($response);
 	 * ?>
 	 * </code>
@@ -66,7 +65,7 @@ class PHP4E_Response implements Response {
 	 * @param $response
 	 * @return void	  
 	 */
-	public function setResponse($response) {
+	public function set($response) {
 		$this->response = $response;
 	}
 
@@ -76,16 +75,16 @@ class PHP4E_Response implements Response {
 	 * Ejemplo:
 	 * <code>
 	 * <?php
-	 * $PHP4E_Response = new PHP4E_Response("Hello World!");
-	 * $PHP4E_Response->setResponse($PHP4E_Response->getResponse()." and Girls!");
-	 * $PHP4E_Response->doResponse();
+	 * $Response = new Response("Hello World!");
+	 * $Response->set($Response->get()." and Girls!");
+	 * $Response->pull();
 	 * ?>
 	 * </code>
 	 * 
 	 * @access public
 	 * @return void	  
 	 */
-	public function doResponse() {
+	public function pull() {
 		echo $this->response;
 	}
 }

@@ -1,6 +1,6 @@
 <?php
 
-include_once "phar://./lib/php4e.phar/src/cl_codeman_php4e/helper/class_File.php";
+include_once "phar://./lib/whir.phar/src/io_whir/helper/class_File.php";
 
 /**
  * Log4p. 
