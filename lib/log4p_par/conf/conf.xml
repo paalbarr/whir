@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?> 
-<!DOCTYPE conf_log4p
-    PUBLIC "-//DTD PHP Aplication Resource 0.1//EN"
-    "http://php4e.codeman.cl/dtd/conf_log4p.dtd">
-<conf>
-	<name>log.txt</name>
-	<path>./</path>
-	<status>on</status>
-</conf>

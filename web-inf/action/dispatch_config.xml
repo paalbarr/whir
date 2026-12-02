@@ -1,14 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?> 
 <actionSet>    
-	<!-- Begin config -->
+	<!-- Begin base configuration -->
+	<!-- Here you to indicate what is the default action -->
 	<defaultAction>home</defaultAction>
+	
 	<!-- true, false -->	
 	<withOnion>false</withOnion>	
-	<!-- End config -->	
+	<!-- End base configuration -->	
 	
 	<!-- Begin action -->
-	<action id="home" class="src.cl_codeman_app.form.class_HomeForm" className="HomeForm" method="showPage" forward=""></action>		
+	<action id="home" class="src.cl_codeman_example.form.class_HomeForm" className="HomeForm" method="showPage" forward=""></action>		
 	<!-- End action -->
-		
 </actionSet>	
 

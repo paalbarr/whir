@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?> 
 <extensionSet>   
-	<extension for="home" type="entry" class="src.cl_codeman_app.form.class_HomeForm" className="HomeForm" method="extention"/>			
+	<extension for="home" type="entry" class="src.cl_codeman_example.form.class_HomeForm" className="HomeForm" method="extension"/>			
 </extensionSet>

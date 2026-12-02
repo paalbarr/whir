@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="php4e" default="release">
+	<property file="build.properties" />
+
+	<!-- Target: build -->
+	<target name="build">
+		<delete dir="./build" />
+		<delete dir="./lib" />
+		<mkdir dir="./lib" />
+		<mkdir dir="./build" />
+		<copy todir="./build">
+			<fileset dir=".">
+				<include name="src/cl_codeman_php4e/**" />
+			</fileset>
+		</copy>
+	</target>
+
+	<!-- Target: package -->
+	<target name="package" depends="build">
+		<delete file="./lib/php4e.phar" />
+		<pharpackage destfile="./lib/php4e.phar" basedir="./build" compression="gzip" signature="sha1">
+			<fileset dir="./build">
+				<include name="**/**" />
+			</fileset>
+			<metadata>
+				<element name="version" value="${project.version}" />
+				<element name="authors">
+					<element name="${project.authors.name}">
+						<element name="email" value="${project.authors.email}" />
+					</element>
+				</element>
+			</metadata>
+		</pharpackage>
+	</target>
+
+	<!-- Target: release -->
+	<target name="release" depends="package">
+		<copy todir="./build">
+			<fileset dir=".">
+				<include name="src/cl_codeman_example/**" />
+				<include name="web-inf/**" />
+				<include name="lib/**" />
+			</fileset>
+			<filelist dir="." files="index.php" />
+		</copy>
+		<zip destfile="${project.name}-${project.version}.zip">
+			<fileset dir="./build/">
+				<include name="**/**" />
+			</fileset>
+		</zip>
+		<delete dir="./build" />
+		<delete dir="./lib" />
+	</target>
+
+	<!-- Target: doc -->
+	<target name="doc.structure" depends="">
+		<delete dir="./doc" />
+		<mkdir dir="./doc" />
+		<mkdir dir="./tmp" />
+		<phpdoc2 title="API Documentation" destdir="./tmp" template="abstract">
+			<fileset dir="./src/cl_codeman_php4e/core">
+				<include name="*.php" />
+			</fileset>
+		</phpdoc2>
+		<copy todir="./doc">
+			<filelist dir="./tmp" files="structure.xml" />
+		</copy>
+		<delete dir="./tmp" />
+	</target>
+
+	<!-- Target: doc -->
+	<taskdef name="wikidoc" classname="phing.WikiDocTask" />
+	<target name="doc" depends="doc.structure">
+		<wikidoc filename="./doc/structure.xml" />
+	</target>
+
+</project>
