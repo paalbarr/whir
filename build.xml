@@ -4,6 +4,7 @@
 
 	<!-- Target: build -->
 	<target name="build">
+		<delete file="${project.name}-${project.version}.zip" />
 		<delete dir="./build" />
 		<delete dir="./lib" />
 		<mkdir dir="./lib" />
@@ -43,9 +44,13 @@
 			</fileset>
 			<filelist dir="." files="index.php" />
 		</copy>
+		<delete dir="./build/src/cl_codeman_php4e" />
 		<zip destfile="${project.name}-${project.version}.zip">
 			<fileset dir="./build/">
-				<include name="**/**" />
+				<include name="src/cl_codeman_example/**" />
+				<include name="web-inf/**" />
+				<include name="lib/**" />
+				<include name="index.php" />
 			</fileset>
 		</zip>
 		<delete dir="./build" />
@@ -74,4 +79,24 @@
 		<wikidoc filename="./doc/structure.xml" />
 	</target>
 
+	<!-- Target: release -->
+	<target name="deploy.local">
+		<mkdir dir="./tmp" />
+		<unzip file="${project.name}-${project.version}.zip" todir="./tmp">
+		  <fileset dir=".">
+		    <include name="*.zip"/>
+		  </fileset>
+		</unzip>
+		<delete>
+		  <fileset dir="${deploy.dir.local}">
+		    <include name="**/**" />
+		  </fileset>
+		</delete>
+		<copy todir="${deploy.dir.local}">
+			<fileset dir="./tmp">
+				<include name="**/**" />
+			</fileset>
+		</copy>
+		<delete dir="./tmp" />
+	</target>
 </project>

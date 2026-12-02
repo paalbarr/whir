@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?> 
+<onionSet>    
+	<!-- Here you can put the actions restrictions for determinate role -->
+	<!-- You must indicate the label action IDs separated by colons (:) -->
+	<!-- This set of actions will not be executed -->
+	<!-- ATENTION: All role of application must be indicated, if no restrictions should be empty -->
+	<!-- WARNING: Always indicate the role restrictions "none" -->
+	<!-- Example -->
+	<!-- <myRole>clientList:productoList</myRole> -->
+	<none></none>
+</onionSet>

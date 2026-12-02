@@ -260,30 +260,6 @@ class PHP4E_Dispatcher implements Dispatcher{
 			$this->executeWithoutOnion();
 		}
 	}
-	
-    /**
-     * Método que consulta la restriction asociada a la session de usuario en curso, dicha restriction corresponde al
-     * conjunto de privilegios controlados por Onion. Una ejecución de actions sin filtrado de seguridad Onion siempre
-     * retornará el valor 'none'. 
-     * 
-	 * Ejemplo:
-	 * <code>
-	 * <?php
-	 * $PHP4E_Dispatcher = new PHP4E_Dispatcher();
-	 * echo $PHP4E_Dispatcher->isUserInRestriction();
-	 * ?>
-	 * </code> 
-     * 
-     * @access public
-     * @return string
-     */		
-	public function isUserInRestriction(){
-		if($_SESSION["restriction"] != "" || $_SESSION["restriction"] != null){
-			return $_SESSION["restriction"];	
-		}else{
-			return "none";
-		}
-	}
 			
 	private function executeWithoutOnion(){
 		$__action = self::generateStructure(self::getActionRepository());
@@ -306,10 +282,9 @@ class PHP4E_Dispatcher implements Dispatcher{
 	}
 
 	private function executeWithOnion(){
-		$restriction = $this->isUserInRestriction();
-		$Onion = new Onion();
+		$PHP4E_Onion = new PHP4E_Onion();
 		$__action = self::generateStructure(self::getActionRepository());
-		$__answer = $Onion->notExecute($restriction, self::getAction());
+		$__answer = $PHP4E_Onion->isNotExecute(self::getAction());
 		if($__answer){
 			die("ERROR: It cannot execute this action id: ".self::getAction());
 		}else{
@@ -374,9 +349,9 @@ class PHP4E_Dispatcher implements Dispatcher{
 	
 	private function getForward($__action){
 
-		if($this->forward->__forward() != ""){
-			$__action["forward"] = $this->forward->__forward();
-				$this->forward->cleanForward();
+		if($this->forward->get() != ""){
+			$__action["forward"] = $this->forward->get();
+				$this->forward->clean();
 			}	
 			
 			return $__action;

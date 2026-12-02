@@ -34,7 +34,7 @@
 	     * @access public
 	     * @return date
 	     */			
-		public function getDateEng(){
+		public function getTextDateEng(){
 		
 			$myDate = date ( "l dS of F Y" );	
 			
@@ -47,7 +47,7 @@
 	     * @access public
 	     * @return date
 	     */			
-		public function getDateEsp(){
+		public function getTextDateEsp(){
 			
 			$today = $this->getServerDayEsp();
 			$number = date ( "d" );

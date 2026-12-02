@@ -5,7 +5,7 @@
 	<defaultAction>home</defaultAction>
 	
 	<!-- true, false -->	
-	<withOnion>false</withOnion>	
+	<withOnion>true</withOnion>	
 	<!-- End base configuration -->	
 	
 	<!-- Begin action -->
