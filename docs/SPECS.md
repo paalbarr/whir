@@ -204,10 +204,23 @@ Every action SHALL declare `scope`. There is no default: `config:cache` SHALL re
 
 Every call follows one execution path:
 
-```
-Load configuration cache → Resolve action → [Start session] → Build $__form → Onion::identify()
-→ Onion::isNotExecute() → Filter entry → Validator → Mutator → Form::method($__form)
-→ Filter exit → Response or Forward → (after response) configuration watch
+```mermaid
+flowchart LR
+    A[Load configuration cache] --> B[Resolve action]
+    B --> C{Scope session?}
+    C -->|Yes| D[Start session]
+    C -->|No| E[Build $__form]
+    D --> E
+    E --> F[Onion::identify]
+    F --> G[Onion::isNotExecute]
+    G --> H[Filter entry]
+    H --> I[Validator]
+    I --> J[Mutator]
+    J --> K[Form::method]
+    K --> L[Filter exit]
+    L --> M[Response or Forward]
+    M --> N[Reset]
+    N -.->|after the response| O[Configuration watch]
 ```
 
 | Step | Owner | Behavior | Failure |
@@ -270,12 +283,16 @@ A static page cannot read the session. It retrieves the slots with `fetch()` fro
 
 HTML produced by a Form for its destination SHALL escape any value that comes from the user; the page inserts it as received.
 
-```
-<form> POST /contacto ──► ContactoForm::send($__form)   pushMessage(json_encode([...]))
-                     ◄── 303 /gracias.html
-/gracias.html ──► fetch GET /contacto/resultado         ← scope session, no forward
-                     ◄── JSON with $__form['_message'] / $__form['_error']
-binding in the page's JavaScript
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant W as Whir
+    B->>W: POST /contacto from the form
+    W->>W: ContactoForm::send($__form) calls pushMessage(json_encode(...))
+    W-->>B: 303 /gracias.html
+    B->>W: fetch GET /contacto/resultado (scope session, no forward)
+    W-->>B: JSON with $__form _message and _error
+    B->>B: Binding in the page's JavaScript
 ```
 
 ## 5.4 Origin Check

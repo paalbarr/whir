@@ -176,7 +176,7 @@ sequenceDiagram
     end
     D->>D: Reset
     B->>B: Load the static page gracias.html
-    B->>D: fetch /contacto/estado (session action without forward)
+    B->>D: fetch /contacto/resultado (session action without forward)
     D->>S: buildForm() moves the slots and empties them
     S-->>D: _message, _error
     D-->>B: JSON

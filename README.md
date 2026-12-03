@@ -85,3 +85,4 @@ Copy the directory to the server and grant the web server user write permission 
 
 Whir is distributed under the [Apache License 2.0](LICENSE).
 
+Copyright © 2006–2026 Pablo Albarrán Arriagada.
