@@ -1,4 +1,8 @@
-<h1 align="center">🌀 Whir</h1>
+<p align="center">
+  <img src="docs/assets/whir-icon.svg" alt="Whir" width="72"/>
+</p>
+
+<h1 align="center">Whir</h1>
 
 <p align="center">
   <strong>A native PHP framework for web capabilities, REST APIs, and MCP integration</strong>
@@ -19,8 +23,6 @@
 </p>
 
 ---
-
-# 🌀 Whir?... What is that?
 
 **Whir** gives a static site dynamic behavior, serves APIs to other systems, and exposes the same actions to AI agents through the Model Context Protocol, with one pipeline for authorization, filtering, and validation.
 
@@ -135,4 +137,4 @@ Open http://127.0.0.1:8000/ in a browser.
 
 This project is licensed under the **Apache 2.0**, free for personal and commercial use. See [LICENSE](https://github.com/paalbarr/whir/blob/main/LICENSE) for details.
 
-`src/io_whirize/core/class_Annotations.php` and `src/io_whirize/core/class_Annotation_parser.php` derive from [Addendum](https://github.com/jsuchal/addendum) by Jan Suchal and remain under the [GNU Lesser General Public License 2.1 or later](https://github.com/paalbarr/whir/blob/main/LICENSES/LGPL-2.1-or-later.txt). Every source file states its license in an SPDX header.
+`src/io_whirize/core/class_Annotations.php` and `src/io_whirize/core/class_Annotation_parser.php` derive from [Addendum](https://github.com/jsuchal/addendum) by Jan Suchal and remain under the [GNU Lesser General Public License 2.1 or later](https://github.com/paalbarr/whir/blob/main/LICENSES/LGPL-2.1-or-later.txt). Every source file states its license in an SPDX header. The Whir icon is the tornado of [Bootstrap Icons](https://icons.getbootstrap.com) (MIT License).
