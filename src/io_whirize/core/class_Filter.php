@@ -1,23 +1,28 @@
 <?php
+/*
+ * This file is part of Whir: https://github.com/paalbarr/whir
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
 include_once(WHIR."/src/io_whirize/core/interface/class_Filter.php");
 
 /**
- * Filter
- * 
- * Clase que implementa filtrado de actions en ejecución permitiendo intervenir el flujo según la
- * configuración establecida en archivo filter_config.
- *  
- * @license http://www.gnu.org/licenses/gpl.html GPL3
- * @author Pablo Albarran <palbarran@codeman.cl> 
- * @version 0.2
+ * Runs the filters declared in `filter_config.xml` around an action.
+ *
+ * A filter is a method of an application class, declared for one action and one
+ * moment: `entry` (before the action) or `exit` (after it).
+ *
+ * @internal
  */
 class Filter implements _Filter_{
 	
-	private $extetionRepository;
+	private $extentionRepository;
 	
     /**
- 	 * El contructor acepta como parametro opcional el path de ubicación para el archivo de configuración filter_config.
-     */			
+	 * Creates the filter runner.
+	 *
+	 * @param string $path Path of `filter_config.xml`.
+	 */
 	function __construct($path="./web-inf/action/filter_config.xml"){
 		
 		$this->extentionRepository = $path;
@@ -25,62 +30,40 @@ class Filter implements _Filter_{
     	return TRUE;
 	}
 
+	/**
+	 * Releases the filter runner.
+	 */
 	function __destruct(){
 		return TRUE;	
 	}
 	
     /**
-     * Método que retorna el path de ubicación para la configuración de filtrado.
-     * 
-	 * Ejemplo:
-	 * <code>
-	 * <?php
-	 * $Filter = new Filter();
-	 * print_r($Filter->getExtentionRespository());
-	 * ?>
-	 * </code>
-     * 
-     * @access public
-     * @return string
-     */			
+	 * Returns the path of the filter configuration.
+	 *
+	 * @return string Path of `filter_config.xml`.
+	 */
 	public function getExtentionRepository(){
 		return $this->extentionRepository;
 	}		
 	
     /**
-     * Método que permite modificar el path de ubicación para la configuración de filtrado.
-     * 
-	 * Ejemplo:
-	 * <code>
-	 * <?php
-	 * $Filter = new Filter();
-	 * $Filter->setExtentionRespository("./my/path");
-	 * print_r($Filter->getExtentionRespository());
-	 * ?>
-	 * </code>
-     * 
-     * @access public
-     * @param $path
-     * @return void
-     */			
+	 * Sets the path of the filter configuration.
+	 *
+	 * @param string $path Path of `filter_config.xml`.
+	 *
+	 * @return void
+	 */
 	public function setExtentionRepository($path){
 		$this->extentionRepository = $path;
 	}
 
     /**
-     * Método que verifica la existencia del path indicado para la configuración de filtrado.
-     * 
-	 * Ejemplo:
-	 * <code>
-	 * <?php
-	 * $Filter = new Filter();
-	 * echo $Filter->existFilterSet();
-	 * ?>
-	 * </code>
-     * 
-     * @access public
-     * @return boolean
-     */		
+	 * Tells whether the filter configuration file exists.
+	 *
+	 * @wraps is_file()
+	 *
+	 * @return bool True when the file exists.
+	 */
 	public function existFilterSet(){
 		if(is_file(self::getExtentionRepository())){
 			return TRUE;
@@ -91,25 +74,17 @@ class Filter implements _Filter_{
 	}
 	
     /**
-     * Método que transforma un action y su tipo en un objeto en ejecución dada la configuración indica en
-     * archivo filter_config.
-     * 
-	 * Ejemplo:
-	 * <code>
-	 * <?php
-	 * $Filter = new Filter();
-	 * $Filter->execute("login", "entry");
-	 * ?>
-	 * </code>
-     * 
-     * @access public
-     * @param $action, $type
-     * @return void
-     */			
+	 * Runs the filter declared for an action and a moment, if any.
+	 *
+	 * @param string $action Action id.
+	 * @param string $type   Moment: `entry` or `exit`.
+	 *
+	 * @return void
+	 */
 	public function execute($action, $type){
 		$__extention = self::generateStructure($action, $type);
 		$Whir = new Whir();
-		if($__extention["class"]!=""){
+		if(is_array($__extention) && $__extention["class"]!=""){
 			$Whir->import($__extention["class"]);
 			
 			$className = null;
@@ -121,6 +96,16 @@ class Filter implements _Filter_{
 		}		
 	}		
 	
+	/**
+	 * Returns the filter declared for an action and a moment.
+	 *
+	 * Ends the script with an error message when the configuration file does not exist.
+	 *
+	 * @param string $forAction Action id.
+	 * @param string $type      Moment: `entry` or `exit`.
+	 *
+	 * @return array<string, string>|null Filter with keys `id`, `class`, `className`, and `method`; null when none is declared.
+	 */
 	private function generateStructure($forAction, $type){
 		$a_form = null;
 		if(self::existFilterSet(self::getExtentionRepository())){
@@ -133,6 +118,14 @@ class Filter implements _Filter_{
 		}			
 	}
 	
+	/**
+	 * Searches the configuration for the filter of an action and a moment.
+	 *
+	 * @param string $forAction Action id.
+	 * @param string $type      Moment: `entry` or `exit`.
+	 *
+	 * @return array<string, string>|null Filter with keys `id`, `class`, `className`, and `method`; null when none is declared.
+	 */
 	private function getExtentionByAction($forAction, $type){
 		$a_data = null;	
 		$a_data_tmp = null;	
@@ -157,6 +150,15 @@ class Filter implements _Filter_{
 			return $a_data_final;			
 		}
 		
+		/**
+		 * Loads an XML file.
+		 *
+		 * @wraps simplexml_load_file()
+		 *
+		 * @param string $path Path of the XML file.
+		 *
+		 * @return SimpleXMLElement|false Parsed document, or false on failure.
+		 */
 		private function readXmlResource($path){
 			$xml = simplexml_load_file($path);
 			return $xml;			

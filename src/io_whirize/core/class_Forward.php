@@ -1,22 +1,29 @@
 <?php
+/*
+ * This file is part of Whir: https://github.com/paalbarr/whir
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
 include_once (WHIR."/src/io_whirize/core/interface/class_Forward.php");
 
 /**
- * Forward
- * 
- * Clase que permite sobre escribir el forward configurado en archivo dispatch_config para un action determinado.
- * El forward debe corresponder a un action existente dentro de dispatch_config.
- * 
- * @license http://www.gnu.org/licenses/gpl.html GPL3
- * @author Pablo Albarran <palbarran@codeman.cl>   
- * @version 0.2
+ * Holds the action to run after the current one.
+ *
+ * The action id is kept in `$_SESSION["forward"]`. When the current action ends,
+ * the Dispatcher runs the forwarded action in the same request.
+ *
+ * Creating a Forward resets the pending forward, so create it after any other
+ * framework object that creates one internally, such as `Dispatcher`.
+ *
+ * @api
  */
 class Forward implements _Forward_{
 	private $forward;
 
 	/**
-	 * El contructor acepta como parametro un valor correspondiente al nombre de un action. 
-	 * Parametro de caracter opcional.
+	 * Creates the holder and sets the pending forward.
+	 *
+	 * @param string $forward Action id to forward to; an empty string clears it.
 	 */
 	function __construct($forward = "") {
 
@@ -27,24 +34,23 @@ class Forward implements _Forward_{
 
 	}
 
+	/**
+	 * Releases the holder.
+	 */
 	function __destruct() {
 		return TRUE;
 	}
 
 	/**
-	 * Retorna el action dispuesto como forward
-	 * 
-	 * Ejemplo:
-	 * <code>
-	 * <?php
-	 * $Forward = new Forward("login");
-	 * $forward = $Forward->get();
-	 * print_r($forward);
-	 * ?>
-	 * </code>
-	 * 
-	 * @access public
-	 * @return string	  
+	 * Returns the pending forward.
+	 *
+	 * ```php
+	 * $Forward = new Forward();
+	 * $Forward->set("home");
+	 * echo $Forward->get(); // home
+	 * ```
+	 *
+	 * @return string Action id, or an empty string when there is none.
 	 */
 	public function get() {
 		if(isset($_SESSION["forward"])){
@@ -55,20 +61,16 @@ class Forward implements _Forward_{
 	}
 
 	/**
-	 * Modifica el action dispuesto como forward
-	 * 
-	 * Ejemplo:
-	 * <code>
-	 * <?php
+	 * Sets the action to run after the current one.
+	 *
+	 * ```php
 	 * $Forward = new Forward();
-	 * $Forward->set("login");
-	 * print_r($Forward->get());
-	 * ?>
-	 * </code>
-	 * 
-	 * @access public
-	 * @param $forward
-	 * @return void	  
+	 * $Forward->set("home");
+	 * ```
+	 *
+	 * @param string $forward Action id declared in `dispatch_config.xml`.
+	 *
+	 * @return void
 	 */
 	public function set($forward) {
 		$this->forward = $forward;
@@ -76,21 +78,14 @@ class Forward implements _Forward_{
 	}
 
 	/**
-	 * Limpia el forward almacenado apuntando su contenido a null
-	 * 
-	 * Ejemplo:
-	 * <code>
-	 * <?php
+	 * Clears the pending forward.
+	 *
+	 * ```php
 	 * $Forward = new Forward();
-	 * $Forward->set("login");
-	 * print_r($Forward->get());
 	 * $Forward->clean();
-	 * print_r($Forward->get());
-	 * ?>
-	 * </code>
-	 * 
-	 * @access public
-	 * @return void	  
+	 * ```
+	 *
+	 * @return void
 	 */
 	public function clean() {
 		$_SESSION["forward"] = null;

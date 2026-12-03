@@ -1,12 +1,18 @@
 # Whir
 
+[![Version](https://img.shields.io/badge/version-0.5-blue)](#)
+[![PHP](https://img.shields.io/badge/php-8.2%20%7C%208.3%20%7C%208.4%20%7C%208.5-777BB4?logo=php&logoColor=white)](docs/SPECS.md#111-php-support-policy)
+[![License](https://img.shields.io/badge/license-Apache--2.0-green)](LICENSE)
+[![Status](https://img.shields.io/badge/status-in%20development-orange)](#)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](CODE_OF_CONDUCT.md)
+
 **A native PHP framework for web capabilities, REST APIs, and MCP integration.**
 
 Whir gives a static site dynamic behavior, serves APIs to other systems, and exposes the same actions to AI agents through the Model Context Protocol, with one pipeline for authorization, filtering, and validation. Its core has no Composer dependencies: when PHP already provides a capability, Whir wraps it in a method.
 
-**[Specification](docs/SPECS.md)** · **[Coding Standards](docs/DEVELOPMENT.md)** · **[Architecture](docs/ARCHITECTURE.md)** · **[Installation](docs/ARCHITECTURE.md#11-installation-by-environment)** · **[Security](SECURITY.md)** · **[Code of Conduct](CODE_OF_CONDUCT.md)** · **[License](LICENSE)**
+**[Documentation](docs/DOCUMENTATION.md)** · **[Specification](docs/SPECS.md)** · **[Coding Standards](docs/DEVELOPMENT.md)** · **[Architecture](docs/ARCHITECTURE.md)** · **[Installation](docs/ARCHITECTURE.md#11-installation-by-environment)** · **[Security](SECURITY.md)** · **[Code of Conduct](CODE_OF_CONDUCT.md)** · **[License](LICENSE)**
 
-> **Status:** under development. The public API is not stable until 1.0.
+> **Status:** under development. The public API is not stable until 1.0. The code in this repository is still the original 0.5 design (XML configuration, `io_whirize` classes), running on PHP 8.2–8.5; the documentation describes the architecture the next releases implement.
 
 ## What It Does
 
@@ -74,7 +80,7 @@ Copy the directory to the server and grant the web server user write permission 
 | [WHR-001 — Architecture Specification](docs/SPECS.md) | What Whir is and the rules it follows: scopes, lifecycle, configuration, Onion, data contract, MCP, release |
 | [WHR-002 — Coding Standards](docs/DEVELOPMENT.md) | Coding rules specific to Whir: native and portable code, nomenclature, API documentation |
 | [WHR-003 — Architecture Model Explained](docs/ARCHITECTURE.md) | How Whir is laid out and how a call flows; installation for each environment |
-| API reference | Generated from the source on every release and published on GitHub Pages |
+| [API reference](docs/DOCUMENTATION.md) | Every public class and method, generated from the source code |
 
 ## Community
 
@@ -84,5 +90,7 @@ Copy the directory to the server and grant the web server user write permission 
 ## License
 
 Whir is distributed under the [Apache License 2.0](LICENSE).
+
+`src/io_whirize/core/class_Annotations.php` and `src/io_whirize/core/class_Annotation_parser.php` derive from [Addendum](https://github.com/jsuchal/addendum) by Jan Suchal and remain under the [GNU Lesser General Public License 2.1 or later](LICENSES/LGPL-2.1-or-later.txt). Every source file states its license in an SPDX header.
 
 Copyright © 2006–2026 Pablo Albarrán Arriagada.

@@ -1,25 +1,40 @@
 <?php
+/*
+ * This file is part of Whir: https://github.com/paalbarr/whir
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+/*
+ * This file is part of Whir: https://github.com/paalbarr/whir
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+/*
+ * This file is part of Whir: https://github.com/paalbarr/whir
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
 
 use Shawm11\Hawk\Client\Client as HawkClient;
 use Shawm11\Hawk\Client\ClientException as HawkClientException;
 
 /**
- * Hawk.
+ * Builds Hawk authorization headers for outgoing requests.
  *
- * Clase que encapsula implementación hawk-auth
+ * Uses the `shawm11/hawk-auth` package.
  *
- * @license http://www.gnu.org/licenses/gpl.html GPL3
- * @author Pablo Albarran <palbarran@codeman.cl>
- * @version 0.1
- * @link https://github.com/shawm11/hawk-auth-php
+ * @api
  */
- 
 class Hawk{
 
 	private $credentials;
 
 	/**
-	 * Constructor recibe como parametro las credenciales como un arreglo JSON clave valor
+	 * Creates the header builder with Hawk credentials.
+	 *
+	 * Read the credentials from the environment, never from a versioned file.
+	 *
+	 * @param string $credentials JSON with `id`, `key`, and `algorithm`.
 	 */
 	function __construct($credentials){
 		
@@ -29,34 +44,39 @@ class Hawk{
 
 	}
 
+	/**
+	 * Releases the header builder.
+	 */
 	function __destruct(){
 		return TRUE;
 	}
 	
 	/**
-	 * Obtiene una clave de autorización hawk
+	 * Builds the `Authorization` header of a `GET` request.
 	 *
-	 * Ejemplo:
-	 * <code>
-	 * <?php
-	 * $credentials = '{"id":"myid","key":"mykey","algorithm":"sha256"}';
-	 * $uri = "http://myuri.io/api/myfunction";
-	 * $Hawk = new Hawk($credentials);
-	 * $_headers = $Hawk->getAuth($uri);
-	 * print_r($_headers);
-	 * ?>
-	 * </code>
+	 * On a Hawk error, the message is written to the output and nothing is returned.
 	 *
-	 * @access public
-	 * @param $uri
-	 * @return array
-	 */	
+	 * ```php
+	 * $Hawk = new Hawk(json_encode([
+	 *     "id" => getenv("HAWK_ID"),
+	 *     "key" => getenv("HAWK_KEY"),
+	 *     "algorithm" => "sha256",
+	 * ]));
+	 * $Request = new Request("https://api.example.com/items");
+	 * $Request->setHeaders($Hawk->getAuth("https://api.example.com/items"));
+	 * $Request->execute();
+	 * ```
+	 *
+	 * @wraps Shawm11\Hawk\Client\Client::header()
+	 *
+	 * @param string $uri URL of the request.
+	 *
+	 * @return list<string>|null Header as `Authorization: Hawk …`, or null on error.
+	 */
 	public function getAuth($uri){
 		$Client = new HawkClient;
 		$_result = null;
 		
-		echo "<pre>";
-		print_r($this->credentials);
 		
 		try {
 			$_result = $Client->header($uri, 'GET', $this->credentials);

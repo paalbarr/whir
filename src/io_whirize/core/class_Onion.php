@@ -1,54 +1,61 @@
 <?php
+/*
+ * This file is part of Whir: https://github.com/paalbarr/whir
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
 include_once (WHIR."/src/io_whirize/core/interface/class_Onion.php");
 include_once (WHIR."/src/io_whirize/helper/class_XmlToArray.php");
 
 /**
- * Onion
- * 
- * Clase que controla la ejecución de actions dentro de la aplicación dado un rol determinado.
- * 
- * @license http://www.gnu.org/licenses/gpl.html GPL3
- * @author Pablo Albarran <palbarran@codeman.cl> 
- * @version 0.3
+ * Decides which actions a role may not run.
+ *
+ * `onion_config.xml` holds one element per role. Its content lists, separated by
+ * `:`, the actions that role must not run; `*` denies every action. The role of
+ * the current user is read from `$_SESSION["role"]`, and is `none` when absent.
+ *
+ * @api
  */
 class Onion implements _Onion_{
 	
 	private $onionRepository;
 
 	/**
-	 * El contructor acepta como parametro opcional el path de ubicación para
-	 * el archivo de configuración onion_config.
+	 * Creates the authorization layer.
+	 *
+	 * @param string $repository Path of `onion_config.xml`.
 	 */
 	function __construct($repository="./web-inf/action/onion_config.xml") {
 		$this->onionRepository = $repository;
 		return TRUE;
 	}
 
+	/**
+	 * Releases the authorization layer.
+	 */
 	function __destruct() {
 		return TRUE;
 	}
 
 	/**
-	 * Verifica la posibilidad de ejecución de un action determinado dado el rol actualmente utilizado
-	 * en sesión.
-	 * 
-	 * Ejemplo:
-	 * <code>
-	 * <?php
+	 * Tells whether the current role must not run an action.
+	 *
+	 * ```php
 	 * $Onion = new Onion();
-	 * echo $Onion->isNotExecute($action);
-	 * ?>
-	 * </code>
-	 * 
-	 * @access public
-	 * @param $path
-	 * @return boolean	  
+	 * if ($Onion->isNotExecute("report")) {
+	 *     // the current role cannot run "report"
+	 * }
+	 * ```
+	 *
+	 * @param string $action Action id.
+	 *
+	 * @return bool True when the action is listed for the role, or the role lists `*`.
 	 */
 	public function isNotExecute($action){
 		
 		$XmlToArray = new XmlToArray();
 		$_arr = (array)$XmlToArray->getArrayFromFile($this->onionRepository);
-		$__arr = explode(":", $_arr[$this->isUserInRole()]);
+		$__arr = explode(":", isset($_arr[$this->isUserInRole()]) ? $_arr[$this->isUserInRole()] : "");
 		
 		$truth = TRUE;
 		if(count($__arr)==1 && $__arr[0] == "*"){
@@ -64,21 +71,16 @@ class Onion implements _Onion_{
 	}
 
     /**
-     * Método que consulta el rol asociada a la session de usuario en curso, dicho rol corresponde al
-     * conjunto de privilegios controlados por Onion. Una ejecución de action sin filtrado de seguridad 
-     * Onion siempre retornará el valor 'none'. 
-     * 
-	 * Ejemplo:
-	 * <code>
-	 * <?php
-	 * $Onion = new $Onion();
-	 * echo $Onion->isUserInRole();
-	 * ?>
-	 * </code> 
-     * 
-     * @access public
-     * @return string
-     */		
+	 * Returns the role of the current user.
+	 *
+	 * ```php
+	 * $_SESSION["role"] = "admin";
+	 * $Onion = new Onion();
+	 * echo $Onion->isUserInRole(); // admin
+	 * ```
+	 *
+	 * @return string Value of `$_SESSION["role"]`, or `none`.
+	 */
 	public function isUserInRole(){
 		if(isset($_SESSION["role"]) && ($_SESSION["role"] != "" || $_SESSION["role"] != null)){
 			return $_SESSION["role"];	
@@ -88,24 +90,20 @@ class Onion implements _Onion_{
 	}
 	
 	/**
-	 * Método que retorna los roles descritos en el archivo de configuración Onion.
+	 * Returns the roles declared in `onion_config.xml`.
 	 *
-	 * Ejemplo:
-	 * <code>
-	 * <?php
-	 * $Onion = new $Onion();
-	 * print_r ($Onion->getRoles());
-	 * ?>
-	 * </code>
+	 * ```php
+	 * $Onion = new Onion();
+	 * $roles = $Onion->getRoles(); // ["none", "admin"]
+	 * ```
 	 *
-	 * @access public
-	 * @return array
-	 */	
+	 * @return list<string> Role names.
+	 */
 	public function getRoles(){
 		$XmlToArray = new XmlToArray();
 		$_arr = (array)$XmlToArray->getArrayFromFile($this->onionRepository);
 		
-		return explode(":", $_arr);	
+		return array_keys($_arr);	
 	}
 
 }

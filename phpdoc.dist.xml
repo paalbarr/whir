@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+    API reference of Whir (WHR-002 §6.5).
+    The Markdown template is https://github.com/Saggre/phpDocumentor-markdown, cloned into build/.
+    Overrides of that template live in .phpdoc/template/ (for example, to render @wraps).
+    The output in build/api is laid out as docs/DOCUMENTATION.md and docs/api/.
+-->
+<phpdocumentor configVersion="3" xmlns="https://www.phpdoc.org">
+    <title>Whir</title>
+    <paths>
+        <output>build/api</output>
+        <cache>build/cache</cache>
+    </paths>
+    <version number="latest">
+        <api>
+            <source dsn=".">
+                <path>src</path>
+            </source>
+            <visibility>public</visibility>
+        </api>
+    </version>
+    <template name="build/phpdocumentor-markdown/themes/markdown">
+        <parameter name="urlFileExtensions" value="yes"/>
+        <parameter name="includeTitle" value="yes"/>
+    </template>
+</phpdocumentor>

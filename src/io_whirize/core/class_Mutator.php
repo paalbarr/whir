@@ -1,17 +1,40 @@
 <?php
+/*
+ * This file is part of Whir: https://github.com/paalbarr/whir
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+/*
+ * This file is part of Whir: https://github.com/paalbarr/whir
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
 include_once (WHIR."/src/io_whirize/core/interface/class_Mutator.php");
 include_once (WHIR."/src/io_whirize/helper/class_XmlToArray.php");
 include_once (WHIR."/src/io_whirize/core/class_Annotations.php");
-include_once (WHIR."/src/io_whirize/localization/class_RUT.php");
 
 /**
- * Mutator
- * 
- * Clase que permite transformar los valores de un objeto a partir de sus anotaciones
- * 
- * @license http://www.gnu.org/licenses/gpl.html GPL3
- * @author Pablo Albarran <palbarran@codeman.cl> 
- * @version 0.1
+ * Normalizes the input of an action according to the `@PDOType` of each field.
+ *
+ * Every field present in the input is first cleaned, then converted with the
+ * `mutate` value of its annotation:
+ *
+ * | `mutate` | Result |
+ * |---|---|
+ * | `string` | String |
+ * | `integer` | Integer |
+ * | `float` | Float |
+ * | `uppercase`, `lowercase` | Upper or lower case |
+ * | `firstcase` | First letter in upper case |
+ * | `orderedphrase` | Each word capitalized |
+ * | `html` | HTML entities, without `\r\n` |
+ * | `md5` | MD5 hash |
+ *
+ * Cleaning removes tags and surrounding spaces, encodes special HTML characters,
+ * removes non-breaking spaces, and escapes quotes, backslashes, and control
+ * characters.
+ *
+ * @api
  */
 class Mutator implements _Mutator_{
 	
@@ -20,77 +43,64 @@ class Mutator implements _Mutator_{
 	private $message;
 
     /**
- 	 * El contructor acepta como parametro obligatorio el objeto Reflection con las annotations de validación y un array opcional de la estructura: array("nombre_atributo"=>"valor")
-     */		
+	 * Creates the normalizer for a PDO class and an input.
+	 *
+	 * @param ReflectionAnnotatedClass $Reflection PDO class.
+	 * @param array<string, mixed>     $_form      Input of the action.
+	 */
 	function __construct($Reflection, $_form = "") {
 		$this->Reflection = $Reflection;
 		$this->_form = $_form;
 		return TRUE;
 	}
 
+	/**
+	 * Releases the normalizer.
+	 */
 	function __destruct() {
 		return TRUE;
 	}
 
 	/**
-	 * Método que permite asignar un valor al atributo _form
+	 * Sets the input to normalize.
 	 *
-	 * Ejemplo:
-	 * <code>
-	 * <?php
-	 * $Dispatcher = new Dispatcher();
-	 * $Reflection = new ReflectionAnnotatedClass('Client');//clase que contiene las annotations
-	 * $Mutator = new Mutator($Reflection);
-	 * $_form = $Dispatcher->buildForm();
-	 * $Mutator->setForm($_form);
-	 * ?>
-	 * </code>
+	 * ```php
+	 * $Mutator = new Mutator(new ReflectionAnnotatedClass("ClientePDO"));
+	 * $Mutator->setForm($__form);
+	 * ```
 	 *
-	 * @access public
-	 * @return string
-	 */	
+	 * @param array<string, mixed> $_form Input of the action.
+	 *
+	 * @return void
+	 */
 	public function setForm($_form){
 		$this->_form = $_form;
 	}
 	
 	/**
-	 * Método que permite obtener el valor del atributo _form
+	 * Returns the input.
 	 *
-	 * Ejemplo:
-	 * <code>
-	 * <?php
-	 * $Dispatcher = new Dispatcher();
-	 * $Reflection = new ReflectionAnnotatedClass('Client');//clase que contiene las annotations
-	 * $Mutator = new Mutator($Reflection, $Dispatcher->buildForm());
-	 * echo "<pre>";
-	 * print_r($Mutator->getForm());
-	 * ?>
-	 * </code>
+	 * ```php
+	 * $Mutator = new Mutator(new ReflectionAnnotatedClass("ClientePDO"), $__form);
+	 * $input = $Mutator->getForm();
+	 * ```
 	 *
-	 * @access public
-	 * @return string
+	 * @return array<string, mixed> Input of the action.
 	 */
 	public function getForm(){
 		return $this->_form;
 	}	
 
     /**
-     * Método que permite transformar una serie de datos mediate el llamado de annotations. Retorna un objeto con los nuevos valores
-     * 
-	 * Ejemplo:
-	 * <code>
-	 * <?php
-	 * $Dispatcher = new Dispatcher();
-	 * $Reflection = new ReflectionAnnotatedClass('Client');//clase que contiene las annotations
-	 * $Mutator = new Mutator($Reflection, $Dispatcher->buildForm());
-	 * echo "<pre>";
-	 * print_r($Mutator->doMutate());
-	 * ?>
-	 * </code> 
-     * 
-     * @access public
-     * @return string
-     */	
+	 * Cleans and converts every field of the input declared in the PDO class.
+	 *
+	 * ```php
+	 * $Mutator = new Mutator(new ReflectionAnnotatedClass("ClientePDO"), $__form);
+	 * $__form = $Mutator->doMutate();
+	 * ```
+	 *
+	 * @return array<string, mixed> Normalized input.
+	 */
 	public function doMutate(){
 		foreach($this->Reflection->getProperties() as $key => $Propertie){	
 			$_array = $Propertie->getAllAnnotations();
@@ -104,22 +114,19 @@ class Mutator implements _Mutator_{
 	}
 
 	/**
-	 * Método que transforma un objeto PDO en un array. Retorna un array con los atributos del objeto PDO como key
+	 * Converts a PDO object into an array of its properties.
 	 *
-	 * Ejemplo:
-	 * <code>
-	 * <?php
-	 * $Dispatcher = new Dispatcher();
-	 * $Reflection = new ReflectionAnnotatedClass('Client');//clase que contiene las annotations
-	 * $Mutator = new Mutator($Reflection, $Dispatcher->buildForm());
-	 * echo "<pre>";
-	 * print_r($Mutator->toArray());
-	 * ?>
-	 * </code>
+	 * ```php
+	 * $Mutator = new Mutator(new ReflectionAnnotatedClass("ClientePDO"));
+	 * $values = $Mutator->toArray($Cliente);
+	 * ```
 	 *
-	 * @access public
-	 * @return string
-	 */	
+	 * @wraps get_object_vars()
+	 *
+	 * @param object $pdo PDO object.
+	 *
+	 * @return array<string, mixed> Property values.
+	 */
 	public function toArray($pdo){
 		$_form = (array)get_object_vars($pdo);
 		if(count($_form)>0){
@@ -131,6 +138,14 @@ class Mutator implements _Mutator_{
 		return $_form;		
 	}
 	
+	/**
+	 * Converts a value according to the `mutate` of its annotation.
+	 *
+	 * @param PDOType $MutatorType Annotation of the field.
+	 * @param mixed   $value       Cleaned value.
+	 *
+	 * @return mixed Converted value; unchanged for an unknown `mutate`.
+	 */
 	private function mutate($MutatorType, $value){
 		switch($MutatorType->mutate){
 			case "string":
@@ -161,10 +176,6 @@ class Mutator implements _Mutator_{
 				return (string)strval(ucwords(strtolower($value)));
 				break;
 
-			case "rut":
-				$Rut = new RUT();
-				return (string)strval($Rut->getRutCompleto($Rut->formatoUser($value), 2));
-				break;
 				
  			case "html":
 				return (string)str_replace("\r\n",'', htmlentities($value, ENT_QUOTES, "UTF-8"));
@@ -181,10 +192,34 @@ class Mutator implements _Mutator_{
 		}
 	}
 	
+	/**
+	 * Escapes a value as `mysql_real_escape_string()` did.
+	 *
+	 * Backslashes, NUL, `\n`, `\r`, single and double quotes, and `\x1a` are preceded by a backslash.
+	 *
+	 * @wraps strtr()
+	 *
+	 * @param string $char Value.
+	 *
+	 * @return string Escaped value.
+	 */
+	private function escape($char) {
+		return strtr($char, array("\\" => "\\\\", "\0" => "\\0", "\n" => "\\n", "\r" => "\\r", "'" => "\\'", '"' => '\\"', "\x1a" => "\\Z"));
+	}
+
+	/**
+	 * Cleans a value before it is converted.
+	 *
+	 * @wraps strip_tags(), htmlspecialchars()
+	 *
+	 * @param string $char Value.
+	 *
+	 * @return string Cleaned and escaped value.
+	 */
 	private function clean($char) {  
 		$char = htmlspecialchars(trim(addslashes(stripslashes(strip_tags($char)))));  
 		$char = str_replace(chr(160),'',$char);  
-		return mysql_real_escape_string($char);  
+		return $this->escape($char);  
 	} 
 	
 }

@@ -1,42 +1,52 @@
 <?php
+/*
+ * This file is part of Whir: https://github.com/paalbarr/whir
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
 
 /**
- * Whir
- * 
- * Clase que contiene métodos utilitarios para el desarrollo con Whir, permite el acceso a los datos 
- * almacenados en documento manifest.xml como tambien importar clases al ambiente de desarrollo.
- * 
- * @license http://www.gnu.org/licenses/gpl.html GPL3
- * @author Pablo Albarran <palbarran@codeman.cl> 
- * @version 0.3
+ * Loads application classes and reads the application manifest.
+ *
+ * Class paths use dots instead of slashes and no extension, relative to the
+ * `path` element of `web-inf/manifest.xml`: `src.app.form.class_HomeForm`
+ * loads `<path>/src/app/form/class_HomeForm.php`.
+ *
+ * @api
  */
 class Whir {
 
+	/**
+	 * Creates the loader.
+	 */
 	function __construct() {
 		return TRUE;
 	}
 
+	/**
+	 * Releases the loader.
+	 */
 	function __destruct() {
 		return TRUE;
 	}
 
 	/**
-	 * Importa una clase específica contenida dentro de la estructura de proyecto al ambiente de desarrollo. 
-	 * El path es conformado por una ruta de archivos concatenados por punto, considerando como lugar de partida
-	 * el directorio base indicado en el archivo Manifest bajo el tag <path>. No se debe indicar la extension php
-	 * al archivo solicitado.
-	 * 
-	 * Ejemplo:
-	 * <code>
-	 * <?php
+	 * Includes an application class file from its dotted path.
+	 *
+	 * Ends the script with an error message when the file name has characters other
+	 * than letters, digits, `-`, `_`, or `.`, or when the file does not exist.
+	 *
+	 * ```php
 	 * $Whir = new Whir();
-	 * $Whir->import(src.este.es.el.path.archivo); //path base concatenado como src/este/es/el/path/archivo.php
-	 * ?>
-	 * </code>
-	 * 
-	 * @access public
-	 * @param $path
-	 * @return boolean	  
+	 * $Whir->import("src.app.form.class_HomeForm");
+	 * $Form = new HomeForm();
+	 * ```
+	 *
+	 * @wraps include_once
+	 *
+	 * @param string $path Dotted path of the class file, without extension.
+	 *
+	 * @return bool True when the file was included.
 	 */
 	public function import($path) {
 
@@ -62,6 +72,13 @@ class Whir {
 
 	}
 
+	/**
+	 * Converts a dotted path into a file path.
+	 *
+	 * @param string $path Dotted path.
+	 *
+	 * @return string File path that starts with `/`, without extension.
+	 */
 	private function getPath($path) {
 		$a_path = explode(".", $path);
 		$myPath = null;
@@ -73,11 +90,31 @@ class Whir {
 		return $myPath;
 	}
 
+	/**
+	 * Loads an XML file.
+	 *
+	 * @wraps simplexml_load_file()
+	 *
+	 * @param string $path Path of the XML file.
+	 *
+	 * @return SimpleXMLElement|false Parsed document, or false on failure.
+	 */
 	private function readXmlResource($path) {
 		$xml = simplexml_load_file($path);
 		return $xml;
 	}
 
+	/**
+	 * Checks that a file name has only letters, digits, `-`, `_`, or `.`.
+	 *
+	 * Ends the script with an error message when it does not.
+	 *
+	 * @wraps preg_match()
+	 *
+	 * @param string $filename File name.
+	 *
+	 * @return bool True when the name is valid.
+	 */
 	private function validateName($filename) {
 
 		$anwser = TRUE;
@@ -90,6 +127,17 @@ class Whir {
 		return $anwser;
 	}
 
+	/**
+	 * Checks that a class file exists.
+	 *
+	 * Ends the script with an error message when it does not.
+	 *
+	 * @wraps is_file()
+	 *
+	 * @param string $myPath Path of the file.
+	 *
+	 * @return bool True when the file exists.
+	 */
 	private function validateFile($myPath) {
 
 		$anwser = TRUE;
@@ -103,19 +151,19 @@ class Whir {
 	}
 
 	/**
-	 * Retorna el nombre de la aplicación descrito en el archivo Manifest.
-	 * 
-	 * Ejemplo:
-	 * <code>
-	 * <?php
+	 * Returns the `name` element of `web-inf/manifest.xml`.
+	 *
+	 * Name of the application.
+	 * Ends the script with an error message when the manifest does not exist.
+	 *
+	 * ```php
 	 * $Whir = new Whir();
-	 * $appName = $Whir->getManifest_Name();
-	 * echo $appName;
-	 * ?>
-	 * </code>
-	 * 
-	 * @access public
-	 * @return string
+	 * echo $Whir->getManifest_Name(); // whir
+	 * ```
+	 *
+	 * @wraps simplexml_load_file()
+	 *
+	 * @return SimpleXMLElement Value of `<name>`; cast it with `(string)`.
 	 */
 	public function getManifest_Name() {
 		if (file_exists("./web-inf/manifest.xml")) {
@@ -129,20 +177,19 @@ class Whir {
 	}
 
 	/**
-	 * Retorn el path configurado en el archivo Manifest. Este path permite el funcionamiento del framework, puesto
-	 * que indica el lugar donde esta realizado su montaje.
-	 * 
-	 * Ejemplo:
-	 * <code>
-	 * <?php
+	 * Returns the `path` element of `web-inf/manifest.xml`.
+	 *
+	 * Base path used by `import()` to locate class files.
+	 * Ends the script with an error message when the manifest does not exist.
+	 *
+	 * ```php
 	 * $Whir = new Whir();
-	 * $appPath = $Whir->getManifest_Path();
-	 * echo $appPath;
-	 * ?>
-	 * </code>
-	 * 
-	 * @access public
-	 * @return string
+	 * echo $Whir->getManifest_Path(); // .
+	 * ```
+	 *
+	 * @wraps simplexml_load_file()
+	 *
+	 * @return SimpleXMLElement Value of `<path>`; cast it with `(string)`.
 	 */
 	public function getManifest_Path() {
 		if (file_exists("./web-inf/manifest.xml")) {
@@ -156,19 +203,19 @@ class Whir {
 	}
 
 	/**
-	 * Retorna el host configurado en el Manifest
-	 * 
-	 * Ejemplo:
-	 * <code>
-	 * <?php
+	 * Returns the `host` element of `web-inf/manifest.xml`.
+	 *
+	 * Host where the application runs.
+	 * Ends the script with an error message when the manifest does not exist.
+	 *
+	 * ```php
 	 * $Whir = new Whir();
-	 * $appHost = $Whir->getManifest_Host();
-	 * echo $appHost;
-	 * ?>
-	 * </code>
-	 * 
-	 * @access public
-	 * @return string
+	 * echo $Whir->getManifest_Host(); // localhost
+	 * ```
+	 *
+	 * @wraps simplexml_load_file()
+	 *
+	 * @return SimpleXMLElement Value of `<host>`; cast it with `(string)`.
 	 */
 	public function getManifest_Host() {
 		if (file_exists("./web-inf/manifest.xml")) {
@@ -182,20 +229,19 @@ class Whir {
 	}
 
 	/**
-	 * Retorna la uri configurada en el Manifest, que corresponde al segmento de ejecución indicado después del
-	 * host al conformar la url de ejecución del proyecto.
-	 * 
-	 * Ejemplo:
-	 * <code>
-	 * <?php
+	 * Returns the `uri` element of `web-inf/manifest.xml`.
+	 *
+	 * Base URI of the application.
+	 * Ends the script with an error message when the manifest does not exist.
+	 *
+	 * ```php
 	 * $Whir = new Whir();
-	 * $appUri = $Whir->getManifest_Uri();
-	 * echo $appUri;
-	 * ?>
-	 * </code>
-	 * 
-	 * @access public
-	 * @return string
+	 * echo $Whir->getManifest_Uri(); // /
+	 * ```
+	 *
+	 * @wraps simplexml_load_file()
+	 *
+	 * @return SimpleXMLElement Value of `<uri>`; cast it with `(string)`.
 	 */
 	public function getManifest_Uri() {
 		if (file_exists("./web-inf/manifest.xml")) {
@@ -209,19 +255,19 @@ class Whir {
 	}
 
 	/**
-	 * Retorna el puerto configurado en el Manifest
-	 * 
-	 * Ejemplo:
-	 * <code>
-	 * <?php
+	 * Returns the `port` element of `web-inf/manifest.xml`.
+	 *
+	 * Port where the application listens.
+	 * Ends the script with an error message when the manifest does not exist.
+	 *
+	 * ```php
 	 * $Whir = new Whir();
-	 * $appPort = $Whir->getManifest_Port();
-	 * echo $appPort;
-	 * ?>
-	 * </code>
-	 * 
-	 * @access public
-	 * @return string
+	 * echo $Whir->getManifest_Port(); // 80
+	 * ```
+	 *
+	 * @wraps simplexml_load_file()
+	 *
+	 * @return SimpleXMLElement Value of `<port>`; cast it with `(string)`.
 	 */
 	public function getManifest_Port() {
 		if (file_exists("./web-inf/manifest.xml")) {
@@ -235,19 +281,19 @@ class Whir {
 	}
 
 	/**
-	 * Retorna la fecha de release indicada en el Manifest
-	 * 
-	 * Ejemplo:
-	 * <code>
-	 * <?php
+	 * Returns the `date` element of `web-inf/manifest.xml`.
+	 *
+	 * Release date of the application.
+	 * Ends the script with an error message when the manifest does not exist.
+	 *
+	 * ```php
 	 * $Whir = new Whir();
-	 * $appDateRelease = $Whir->getManifest_Date();
-	 * echo $appDateRelease;
-	 * ?>
-	 * </code>
-	 * 
-	 * @access public
-	 * @return string
+	 * echo $Whir->getManifest_Date(); // 03/12/2026
+	 * ```
+	 *
+	 * @wraps simplexml_load_file()
+	 *
+	 * @return SimpleXMLElement Value of `<date>`; cast it with `(string)`.
 	 */
 	public function getManifest_Date() {
 		if (file_exists("./web-inf/manifest.xml")) {
@@ -261,19 +307,19 @@ class Whir {
 	}
 
 	/**
-	 * Retorna la version indicada en el Manifest
-	 * 
-	 * Ejemplo:
-	 * <code>
-	 * <?php
+	 * Returns the `version` element of `web-inf/manifest.xml`.
+	 *
+	 * Version of the application.
+	 * Ends the script with an error message when the manifest does not exist.
+	 *
+	 * ```php
 	 * $Whir = new Whir();
-	 * $appVersion = $Whir->getManifest_Version();
-	 * echo $appVersion;
-	 * ?>
-	 * </code>
-	 * 
-	 * @access public
-	 * @return string
+	 * echo $Whir->getManifest_Version(); // 0.6
+	 * ```
+	 *
+	 * @wraps simplexml_load_file()
+	 *
+	 * @return SimpleXMLElement Value of `<version>`; cast it with `(string)`.
 	 */
 	public function getManifest_Version() {
 		if (file_exists("./web-inf/manifest.xml")) {
@@ -287,19 +333,19 @@ class Whir {
 	}
 
 	/**
-	 * Retorna el autor o equipo de desarrollo a cargo de la implementación del proycto indicado en el Manifest
-	 * 
-	 * Ejemplo:
-	 * <code>
-	 * <?php
+	 * Returns the `author` element of `web-inf/manifest.xml`.
+	 *
+	 * Author of the application.
+	 * Ends the script with an error message when the manifest does not exist.
+	 *
+	 * ```php
 	 * $Whir = new Whir();
-	 * $appAuthor = $Whir->getManifest_Author();
-	 * echo $appAuthor;
-	 * ?>
-	 * </code>
-	 * 
-	 * @access public
-	 * @return string
+	 * echo $Whir->getManifest_Author(); // Pablo Albarrán
+	 * ```
+	 *
+	 * @wraps simplexml_load_file()
+	 *
+	 * @return SimpleXMLElement Value of `<author>`; cast it with `(string)`.
 	 */
 	public function getManifest_Author() {
 		if (file_exists("./web-inf/manifest.xml")) {
@@ -313,19 +359,19 @@ class Whir {
 	}
 
 	/**
-	 * Retorna los comentarios de release indicados en el Manifest
-	 * 
-	 * Ejemplo:
-	 * <code>
-	 * <?php
+	 * Returns the `comment` element of `web-inf/manifest.xml`.
+	 *
+	 * Free-text description of the application.
+	 * Ends the script with an error message when the manifest does not exist.
+	 *
+	 * ```php
 	 * $Whir = new Whir();
-	 * $appCommentRelease = $Whir->getManifest_Comment();
-	 * echo $appCommentRelease;
-	 * ?>
-	 * </code>
-	 * 
-	 * @access public
-	 * @return string
+	 * echo $Whir->getManifest_Comment(); // My application
+	 * ```
+	 *
+	 * @wraps simplexml_load_file()
+	 *
+	 * @return SimpleXMLElement Value of `<comment>`; cast it with `(string)`.
 	 */
 	public function getManifest_Comment() {
 		if (file_exists("./web-inf/manifest.xml")) {

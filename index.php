@@ -1,20 +1,24 @@
 <?php
+/*
+ * This file is part of Whir: https://github.com/paalbarr/whir
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
 
-	/**
-	 * Index. This is the start for core implementation
-	 *
- 	 * @license http://www.gnu.org/licenses/gpl.html GPL3
-     * @author Pablo Albarran <palbarran@codeman.cl>
-     * @version 0.5
-	 */
+/**
+ * Front controller: loads the framework, builds the input, and runs the requested action.
+ *
+ * The action id is read from the `action` parameter of the request, or from
+ * `defaultAction` in `web-inf/action/dispatch_config.xml` when the request has no input.
+ */
 
 	ini_set("display_errors", "On");
-	//not display errors for deprecated functions of your old PHP version
+	// Deprecation notices are not displayed.
 	error_reporting(E_ALL ^ E_DEPRECATED);
 	
-	//whir phar file localization
+	// Location of the Whir sources.
 	define ("WHIR", ".");
-	//core, please do not change
+	// Framework classes; do not change.
 	include_once (WHIR."/src/io_whirize/core/class_Dispatcher.php");
 	include_once (WHIR."/src/io_whirize/core/class_Response.php");
 	include_once (WHIR."/src/io_whirize/core/class_Request.php");
@@ -24,11 +28,11 @@
 	include_once (WHIR."/src/io_whirize/core/class_Mutator.php");
 	include_once (WHIR."/src/io_whirize/core/class_Properties.php");
 	include_once (WHIR."/src/io_whirize/core/class_Logger.php");
-	//dependencies
+	// Composer dependencies.
 	include_once ("./vendor/autoload.php");
 
 	session_start();
-	// here start dispatcher implementation
+	// Run the requested action.
 	$Dispatcher = new Dispatcher();
 	$__form = $Dispatcher->buildForm();
 	$Dispatcher->setAction($__form["action"]);

@@ -1,23 +1,29 @@
 <?php
+/*
+ * This file is part of Whir: https://github.com/paalbarr/whir
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
 include_once (WHIR."/src/io_whirize/core/interface/class_Properties.php");
 
 /**
- * Properties
- * 
- * Clase que permite obtener el valor de una propiedad almacenada en un archivo .properties
- * 
- * @license http://www.gnu.org/licenses/gpl.html GPL3
- * @author Pablo Albarran <palbarran@codeman.cl>   
- * @version 0.1
+ * Reads `name=value` settings from a properties file.
+ *
+ * @api
  */
 class Properties implements _Properties_{
 	
 	private $file;
 
 	/**
-	 * El contructor acepta como parametro opcional un valor correspondiente al path del archivo que contiene las propiedades a obtener. 
-	 * Por defecto el archivo .properties se ubica en: ./web-inf/system.properties
-	 */	
+	 * Loads a properties file.
+	 *
+	 * Each line holds one `name=value` pair. Names and values are trimmed.
+	 *
+	 * @wraps file()
+	 *
+	 * @param string $file Path of the properties file.
+	 */
 	function __construct($file="./web-inf/system.properties"){
 		$this->file = file($file); 
 		$_file = null;   
@@ -29,24 +35,25 @@ class Properties implements _Properties_{
     	return TRUE;
 	}
 
+	/**
+	 * Releases the reader.
+	 */
 	function __destruct(){	
 		return TRUE;	
 	}
 	
 	/**
-	 * Retorna el valor de una propiedad solicitada
-	 * 
-	 * Ejemplo:
-	 * <code>
-	 * <?php
+	 * Returns the value of a property.
+	 *
+	 * ```php
 	 * $Properties = new Properties();
-	 * echo $Properties->get("MY_NAME");
-	 * ?>
-	 * </code>
-	 * 
-	 * @access public
-	 * @return string	  
-	 */	
+	 * $host = $Properties->get("db.host");
+	 * ```
+	 *
+	 * @param string $value Property name.
+	 *
+	 * @return string Property value, trimmed.
+	 */
 	public function get($value){
 		return trim($this->file[$value]);
 	}

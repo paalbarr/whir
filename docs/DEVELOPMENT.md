@@ -245,14 +245,27 @@ final class PDOType extends Annotation
 
 ## 6.5 Generation
 
-- phpDocumentor runs in `ci.yml` as a PHAR. It is a development tool, not a dependency of Whir.
+- The reference is generated as Markdown by phpDocumentor, with a Markdown template, into `docs/api/` and `docs/DOCUMENTATION.md` (WHR-001 §12.3.5). It is a development tool, not a dependency of Whir.
 - Its configuration, `phpdoc.dist.xml`, extracts only `src/` and only elements tagged `@api`.
-- Any phpDocumentor warning, a missing summary, an undocumented parameter, or an `@api` method without an example SHALL fail the build.
-- `release.yml` deploys the result to GitHub Pages with every release (WHR-001 §12.3.5).
+- Changes to the template go in `.phpdoc/template/`, which overrides its files; today it adds the rendering of `@wraps`.
+- Contributors do not generate it: `docs.yml` does it after every merge and opens a pull request with the result.
+- Any phpDocumentor warning, a missing summary, an undocumented parameter, or an `@api` method without an example SHALL fail `ci.yml`.
 
 ## 6.6 Comments and File Headers
 
 - Comments inside a method explain *why*, never *what*.
+- Every PHP file SHALL start with this header, right after `<?php`:
+
+```php
+/*
+ * This file is part of Whir: https://github.com/paalbarr/whir
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+```
+
+- Authorship is recorded by Git, not in file headers.
+- A file derived from third-party code SHALL keep the original copyright and license notice, add its SPDX identifier, and state what was changed and when.
 - A file inspired by a third-party design SHALL say so in its header, stating that the code is original (`AnnotatedClass` and Addendum).
 
 ---

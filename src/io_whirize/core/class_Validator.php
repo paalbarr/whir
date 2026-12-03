@@ -1,27 +1,89 @@
 <?php
+/*
+ * This file is part of Whir: https://github.com/paalbarr/whir
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+/*
+ * This file is part of Whir: https://github.com/paalbarr/whir
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
 include_once (WHIR."/src/io_whirize/core/interface/class_Validator.php");
 include_once (WHIR."/src/io_whirize/helper/class_XmlToArray.php");
 include_once (WHIR."/src/io_whirize/core/class_Annotations.php");
-include_once (WHIR."/src/io_whirize/localization/class_RUT.php");
 
 /**
- * Validator
- * 
- * Clase que permite validar la definición de datos de un objeto a partir de sus anotaciones
- * 
- * @license http://www.gnu.org/licenses/gpl.html GPL3
- * @author Pablo Albarran <palbarran@codeman.cl> 
- * @version 0.2
+ * Validates the input of an action against the `@PDOType` of each field.
+ *
+ * The `type` of the annotation selects the rule; a size in brackets sets the
+ * maximum length (`alpha[80]`):
+ *
+ * | `type` | Accepts |
+ * |---|---|
+ * | `alpha` | Letters, Spanish accented letters, spaces, and `.,;:_()&*$-+/` |
+ * | `alphanumeric` | The same, plus digits |
+ * | `numeric` | Non-negative integers without leading zeros |
+ * | `nozero` | Positive integers |
+ * | `email` | E-mail addresses |
+ * | `date` | `d/m/yyyy` |
+ * | `password` | Letters, digits, spaces, and `.,;_@` |
+ * | `url` | `http`, `https`, or `ftp` addresses |
+ * | `year` | Any value |
+ *
+ * A field with an unknown `type` is not validated. An empty field is validated only
+ * when the annotation has `required=true`. The alert of every field that fails
+ * is added to the result.
+ *
+ * ```php
+ * class ClientePDO {
+ *     // The annotation goes in the docblock of each property:
+ *     // @PDOType(type='email', required=true, mutate='lowercase', label='Correo', alert='Correo inválido. ')
+ *     public $correo;
+ * }
+ *
+ * $PDO = new ReflectionAnnotatedClass("ClientePDO");
+ * $errors = (new Validator($PDO, $__form))->doValidate();
+ * if ($errors === false) {
+ *     $__form = (new Mutator($PDO, $__form))->doMutate();
+ * }
+ * ```
+ *
+ * @api
  */
 class Validator implements _Validator_{
 	
+	/**
+	 * Pattern of the type `alpha`.
+	 */
 	public static $alpha = '|^[a-zA-ZáéíóúÁÉÍÓÚñÑ.,;:_\(\)\&\*\$\\-\+\/]+(\s*[a-zA-ZáéíóúÁÉÍÓÚñÑ.,;:_\(\)\&\*\$\\-\+\/]*)*[a-zA-ZáéíóúÁÉÍÓÚñÑ.,;:_\(\)\&\*\$\-\+\/]+$|';
+	/**
+	 * Pattern of the type `alphanumeric`.
+	 */
 	public static $alphanumeric = '|^[0-9a-zA-ZáéíóúÁÉÍÓÚñÑ.,;:_\(\)\&\*\$\\-\+\/]+(\s*[0-9a-zA-ZáéíóúÁÉÍÓÚñÑ.,;:_\(\)\&\*\$\\-\+\/]*)*[0-9a-zA-ZáéíóúÁÉÍÓÚñÑ.,;:_\(\)\&\*\$\-\+\/]+$|';
+	/**
+	 * Pattern of the type `numeric`.
+	 */
 	public static $numeric = '^([1-9]\d*|0)$^';
+	/**
+	 * Pattern of the type `email`.
+	 */
 	public static $email = '/^[^0-9][a-zA-Z0-9_.]+([.][a-zA-Z0-9_.]+)*[@][a-zA-Z0-9_\-]+([.][a-zA-Z0-9_]+)*[.][a-zA-Z]{2,4}$/';
+	/**
+	 * Pattern of the type `date`.
+	 */
 	public static $date = '/^\d{1,2}\/\d{1,2}\/\d{4}$/';
+	/**
+	 * Pattern of the type `password`.
+	 */
 	public static $password = '|^[0-9a-zA-ZáéíóúÁÉÍÓÚñÑ.,;_@]+(\s*[0-9a-zA-ZáéíóúÁÉÍÓÚñÑ.,;_@]*)*[0-9a-zA-ZáéíóúÁÉÍÓÚñÑ.,;_@]+$|';
+	/**
+	 * Pattern of the type `nozero`.
+	 */
 	public static $nozero = '^([1-9]\d*)$^';
+	/**
+	 * Pattern of the type `url`.
+	 */
 	public static $url = '/^(http|https|ftp):\/\/([A-Z0-9][A-Z0-9_-]*(?:\.[A-Z0-9][A-Z0-9_-]*)+):?(\d+)?\/?/i';
 	
 	private $Reflection;
@@ -29,36 +91,37 @@ class Validator implements _Validator_{
 	private $message;
 
     /**
- 	 * El contructor acepta como parametro opcionales el objeto Reflection con las annotations de validación y un array de la estructura: array("nombre_atributo"=>"valor")
-     */		
+	 * Creates the validator for a PDO class and an input.
+	 *
+	 * @param ReflectionAnnotatedClass|null $Reflection PDO class.
+	 * @param array<string, mixed>|null     $_form      Input of the action.
+	 */
 	function __construct($Reflection=null, $_form=null) {
 		$this->Reflection = $Reflection;
 		$this->_form = $_form;
 		return TRUE;
 	}
 
+	/**
+	 * Releases the validator.
+	 */
 	function __destruct() {
 		return TRUE;
 	}
 
     /**
-     * Método que permite validar una serie de datos mediate el llamado de annotations. Retorna un objeto json con los mensajes a desplegar
-     * al usuario o null en caso de pasar todas las validaciones
-     * 
-	 * Ejemplo:
-	 * <code>
-	 * <?php
-	 * $Dispatcher = new Dispatcher();
-	 * $Reflection = new ReflectionAnnotatedClass('Client');//clase que contiene las annotations
-	 * $Validator = new Validator($Reflection, $Dispatcher->buildForm());
-	 * echo "<pre>";
-	 * print_r($Validator->doValidate());
-	 * ?>
-	 * </code> 
-     * 
-     * @access public
-     * @return string
-     */	
+	 * Validates every field declared in the PDO class.
+	 *
+	 * ```php
+	 * $Validator = new Validator(new ReflectionAnnotatedClass("ClientePDO"), $__form);
+	 * $errors = $Validator->doValidate();
+	 * if ($errors) {
+	 *     (new Dispatcher())->pushError($errors);
+	 * }
+	 * ```
+	 *
+	 * @return string|false Alerts of the fields that failed, concatenated; false when every field is valid.
+	 */
 	public function doValidate(){
 		foreach($this->Reflection->getProperties() as $key => $Propertie){	
 			$_array = $Propertie->getAllAnnotations();
@@ -68,7 +131,7 @@ class Validator implements _Validator_{
 				$this->isValidate($ValidatorType, $this->_form[$Propertie->name]);
 			}
 			elseif($ValidatorType->required){
-				$this->isValidate($ValidatorType, $this->_form[$Propertie->name]);
+				$this->isValidate($ValidatorType, "");
 			}
 		}
 		
@@ -80,23 +143,19 @@ class Validator implements _Validator_{
 	}
 
     /**
-     * Método que retorna un array con los atributos especificados como unique=TRUE
-     * 
-	 * Ejemplo:
-	 * <code>
-	 * <?php
-	 * $Dispatcher = new Dispatcher();
-	 * $Reflection = new ReflectionAnnotatedClass('Client');//clase que contiene las annotations
-	 * $Validator = new Validator($Reflection, $Dispatcher->buildForm());
-	 * echo "<pre>";
-	 * print_r($Validator->getUnique());
-	 * ?>
-	 * </code> 
-     * 
-     * @access public
-     * @return object
-     */		
+	 * Returns the fields whose annotation has `unique=true`.
+	 *
+	 * Uniqueness is not verified: the list is for the application to check.
+	 *
+	 * ```php
+	 * $Validator = new Validator(new ReflectionAnnotatedClass("ClientePDO"), $__form);
+	 * $unique = $Validator->getUnique(); // ["nombre"]
+	 * ```
+	 *
+	 * @return list<string>|null Field names, or null when no field is unique.
+	 */
 	public function getUnique(){
+		$_unique = null;
 		foreach($this->Reflection->getProperties() as $key => $Propertie){	
 			$_array = $Propertie->getAllAnnotations();
 			$ValidatorType = $_array[0];
@@ -110,23 +169,21 @@ class Validator implements _Validator_{
 	}
 
 	/**
-	 * Método que compara los atributos seteados de un objeto pivote. Ambos objectos a comparar son del tipo PDO
+	 * Tells whether two PDO objects hold the same values.
 	 *
-	 * Ejemplo:
-	 * <code>
-	 * <?php
-	 * $Pivot = new Client();//clase PDO
-	 * $Pivot->name = "Juan";
-	 * $Compared = new Client();//clase PDO
-	 * $Pivot->name = "Pablo";
+	 * Only the properties that are set in `$pivot` are compared. The PDO class must
+	 * have a `get()` method that returns its properties.
+	 *
+	 * ```php
 	 * $Validator = new Validator();
-	 * echo "Igualdad: ".$Validator->areEqual($Pivot, $Compared);
-	 * ?>
-	 * </code>
+	 * $same = $Validator->areEqual($ClienteA, $ClienteB);
+	 * ```
 	 *
-	 * @access public
-	 * @return boolean
-	 */	
+	 * @param object $pivot    Reference object.
+	 * @param object $compared Object to compare.
+	 *
+	 * @return bool True when at least one property is set and every set property is equal.
+	 */
 	public function areEqual($pivot, $compared){
 		$elements = 0;
 		$equals = 0;
@@ -146,6 +203,14 @@ class Validator implements _Validator_{
 		return $truth;
 	}
 	
+	/**
+	 * Applies the rule of a field according to its `type`.
+	 *
+	 * @param PDOType $ValidatorType Annotation of the field.
+	 * @param string  $value         Value.
+	 *
+	 * @return void
+	 */
 	private function isValidate($ValidatorType, $value){
 		$_type = explode("[", $ValidatorType->type);
 		$type = $_type[0];
@@ -184,9 +249,6 @@ class Validator implements _Validator_{
 				$this->isUrl($ValidatorType, $value);
 				break;
 				
-			case "rut":
-				$this->isRut($ValidatorType, $value);
-				break;
 				
 			case "year":
 				if (($value > date("Y")) && ($value < 1900)) {
@@ -197,6 +259,17 @@ class Validator implements _Validator_{
 		}
 	}
 	
+	/**
+	 * Adds the alert of a field when its value does not match `$alpha`, or is longer than the size.
+	 *
+	 * @wraps preg_match()
+	 *
+	 * @param PDOType  $ValidatorType Annotation of the field.
+	 * @param string   $value         Value.
+	 * @param int|null $lenght        Maximum length, or null for none.
+	 *
+	 * @return void
+	 */
 	private function isAlpha($ValidatorType, $value, $lenght){
 		
 		if($lenght!=NULL){
@@ -208,6 +281,17 @@ class Validator implements _Validator_{
 		}
 	}
 	
+	/**
+	 * Adds the alert of a field when its value does not match `$alphanumeric`, or is longer than the size.
+	 *
+	 * @wraps preg_match()
+	 *
+	 * @param PDOType  $ValidatorType Annotation of the field.
+	 * @param string   $value         Value.
+	 * @param int|null $lenght        Maximum length, or null for none.
+	 *
+	 * @return void
+	 */
 	private function isAlphaNumeric($ValidatorType, $value, $lenght){
 		
 		if($lenght!=NULL){
@@ -219,6 +303,17 @@ class Validator implements _Validator_{
 		}
 	}
 	
+	/**
+	 * Adds the alert of a field when its value does not match `$numeric`, or is longer than the size.
+	 *
+	 * @wraps preg_match()
+	 *
+	 * @param PDOType  $ValidatorType Annotation of the field.
+	 * @param string   $value         Value.
+	 * @param int|null $lenght        Maximum length, or null for none.
+	 *
+	 * @return void
+	 */
 	private function isNumeric($ValidatorType, $value, $lenght){
 
 		if($lenght!=NULL){
@@ -230,6 +325,16 @@ class Validator implements _Validator_{
 		}
 	}
 	
+	/**
+	 * Adds the alert of a field when its value does not match `$email`.
+	 *
+	 * @wraps preg_match()
+	 *
+	 * @param PDOType $ValidatorType Annotation of the field.
+	 * @param string  $value         Value.
+	 *
+	 * @return void
+	 */
 	private function isEmail($ValidatorType, $value){
 
 		if (!preg_match(self::$email, trim($value))) {
@@ -237,6 +342,16 @@ class Validator implements _Validator_{
 		}
 	}
 	
+	/**
+	 * Adds the alert of a field when its value does not match `$date`.
+	 *
+	 * @wraps preg_match()
+	 *
+	 * @param PDOType $ValidatorType Annotation of the field.
+	 * @param string  $value         Value.
+	 *
+	 * @return void
+	 */
 	private function isDate($ValidatorType, $value){
 
 		if (!preg_match(self::$date, trim($value))) {
@@ -244,6 +359,16 @@ class Validator implements _Validator_{
 		}
 	}
 	
+	/**
+	 * Adds the alert of a field when its value is longer than 7 characters and does not match `$password`.
+	 *
+	 * @wraps preg_match()
+	 *
+	 * @param PDOType $ValidatorType Annotation of the field.
+	 * @param string  $value         Value.
+	 *
+	 * @return void
+	 */
 	private function isPassword($ValidatorType, $value){
 
 		if (!preg_match(self::$password, trim($value)) && strlen($value) > 7) {//8 minimum
@@ -251,6 +376,16 @@ class Validator implements _Validator_{
 		}
 	}
 
+	/**
+	 * Adds the alert of a field when its value does not match `$nozero`.
+	 *
+	 * @wraps preg_match()
+	 *
+	 * @param PDOType $ValidatorType Annotation of the field.
+	 * @param string  $value         Value.
+	 *
+	 * @return void
+	 */
 	private function isNoZero($ValidatorType, $value){
 
 		if (!preg_match(self::$nozero, trim($value))) {
@@ -258,6 +393,16 @@ class Validator implements _Validator_{
 		}
 	}
 	
+	/**
+	 * Adds the alert of a field when its value does not match `$url`.
+	 *
+	 * @wraps preg_match()
+	 *
+	 * @param PDOType $ValidatorType Annotation of the field.
+	 * @param string  $value         Value.
+	 *
+	 * @return void
+	 */
 	private function isUrl($ValidatorType, $value){
 
 		if (!preg_match(self::$url, trim($value))) {
@@ -265,14 +410,13 @@ class Validator implements _Validator_{
 		}
 	}
 	
-	private function isRut($ValidatorType, $value){
-		
-		$Rut = new RUT();
-		if (!$Rut->isRut($value)) {
-			$this->addMessage($ValidatorType->alert);
-		}	
-	}
-	
+	/**
+	 * Appends an alert to the result.
+	 *
+	 * @param string $message Alert.
+	 *
+	 * @return void
+	 */
 	private function addMessage($message){
 		$this->message .= $message;
 	}

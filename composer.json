@@ -1,6 +1,7 @@
 {
     "require": {
-        "graylog2/gelf-php": "1.6.*",
-        "shawm11/hawk-auth": "1.*"
+        "php": ">=8.2",
+        "graylog2/gelf-php": "^2.0",
+        "shawm11/hawk-auth": "^1.0"
     }
 }

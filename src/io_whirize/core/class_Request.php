@@ -1,14 +1,23 @@
 <?php
+/*
+ * This file is part of Whir: https://github.com/paalbarr/whir
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+/*
+ * This file is part of Whir: https://github.com/paalbarr/whir
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
 include_once (WHIR."/src/io_whirize/core/interface/class_Request.php");
 
 /**
- * Request
+ * Sends HTTP requests with cURL and inspects the incoming request.
  *
- * Simple implementacion de Request basada en cURL
+ * Certificate verification is off by default; call `enableSSL()` before
+ * `execute()` to verify the server certificate.
  *
- * @license http://www.gnu.org/licenses/gpl.html GPL3
- * @author Pablo Albarran <palbarran@codeman.cl>
- * @version 0.2
+ * @api
  */
 class Request implements _Request_{
 
@@ -30,8 +39,11 @@ class Request implements _Request_{
 	private $headers;
 
 	/**
-	 * El contructor acepta como parametro del tipo URL que se asignará al atributo $address.
-	 * Parametro de caracterer opcional.
+	 * Creates a client for an address.
+	 *
+	 * @param string $address URL to request.
+	 *
+	 * @throws Exception When no address is given.
 	 */
 	function __construct($address = "") {
 
@@ -43,24 +55,23 @@ class Request implements _Request_{
 		return TRUE;
 	}
 
+	/**
+	 * Releases the client.
+	 */
 	function __destruct() {
 		return TRUE;
 	}
 
 	/**
-	 * Modifica el valor address dispuesto en el objeto Request
+	 * Sets the URL to request.
 	 *
-	 * Ejemplo:
-	 * <code>
-	 * <?php
-	 * $Request = new Request("http://myurl.io");
-	 * $Request->setAddress("http://myurl.io/new");
-	 * print_r($Request);
-	 * ?>
-	 * </code>
+	 * ```php
+	 * $Request = new Request("https://api.example.com/status");
+	 * $Request->setAddress("https://api.example.com/v2/status");
+	 * ```
 	 *
-	 * @access public
-	 * @param $address
+	 * @param string $address URL.
+	 *
 	 * @return void
 	 */
 	public function setAddress($address) {
@@ -68,19 +79,16 @@ class Request implements _Request_{
 	}
 
 	/**
-	 * Modifica las credenciales registradas para el objeto Request
+	 * Sets HTTP basic authentication credentials.
 	 *
-	 * Ejemplo:
-	 * <code>
-	 * <?php
-	 * $Request = new Request("http://myurl.io");
-	 * $Request->setBasicAuthCredentials("myuser", "mypwd");
-	 * print_r($Request);
-	 * ?>
-	 * </code>
+	 * ```php
+	 * $Request = new Request("https://api.example.com/status");
+	 * $Request->setBasicAuthCredentials(getenv("API_USER"), getenv("API_PASSWORD"));
+	 * ```
 	 *
-	 * @access public
-	 * @param $address $password
+	 * @param string $username User name.
+	 * @param string $password Password.
+	 *
 	 * @return void
 	 */
 	public function setBasicAuthCredentials($username, $password) {
@@ -88,19 +96,15 @@ class Request implements _Request_{
 	}
 
 	/**
-	 * Habilita el uso de cookies registrando el path de almacenamiento
+	 * Keeps cookies between requests in a file.
 	 *
-	 * Ejemplo:
-	 * <code>
-	 * <?php
-	 * $Request = new Request("http://myurl.io");
-	 * $Request->enableCookies("/my/path");
-	 * print_r($Request);
-	 * ?>
-	 * </code>
+	 * ```php
+	 * $Request = new Request("https://api.example.com/status");
+	 * $Request->enableCookies("/tmp/cookies.txt");
+	 * ```
 	 *
-	 * @access public
-	 * @param $cookie_path
+	 * @param string $cookie_path Path of the cookie file.
+	 *
 	 * @return void
 	 */
 	public function enableCookies($cookie_path) {
@@ -109,18 +113,13 @@ class Request implements _Request_{
 	}
 
 	/**
-	 * Deshabilita el uso de cookies, elimina el path de almacenamiento
+	 * Stops keeping cookies.
 	 *
-	 * Ejemplo:
-	 * <code>
-	 * <?php
-	 * $Request = new Request("http://myurl.io");
+	 * ```php
+	 * $Request = new Request("https://api.example.com/status");
 	 * $Request->disableCookies();
-	 * print_r($Request);
-	 * ?>
-	 * </code>
+	 * ```
 	 *
-	 * @access public
 	 * @return void
 	 */
 	public function disableCookies() {
@@ -129,18 +128,14 @@ class Request implements _Request_{
 	}
 
 	/**
-	 * Habilita el uso de ssl para invocaciones HTTP
+	 * Turns on verification of the server certificate.
 	 *
-	 * Ejemplo:
-	 * <code>
-	 * <?php
-	 * $Request = new Request("https://myurl.io");
+	 * ```php
+	 * $Request = new Request("https://api.example.com/status");
 	 * $Request->enableSSL();
-	 * print_r($Request);
-	 * ?>
-	 * </code>
+	 * $Request->execute();
+	 * ```
 	 *
-	 * @access public
 	 * @return void
 	 */
 	public function enableSSL() {
@@ -148,18 +143,13 @@ class Request implements _Request_{
 	}
 
 	/**
-	 * Deshabilita el uso de ssl para invocaciones HTTP
+	 * Turns off verification of the server certificate.
 	 *
-	 * Ejemplo:
-	 * <code>
-	 * <?php
-	 * $Request = new Request("https://myurl.io");
+	 * ```php
+	 * $Request = new Request("https://api.example.com/status");
 	 * $Request->disableSSL();
-	 * print_r($Request);
-	 * ?>
-	 * </code>
+	 * ```
 	 *
-	 * @access public
 	 * @return void
 	 */
 	public function disableSSL() {
@@ -167,20 +157,15 @@ class Request implements _Request_{
 	}
 
 	/**
-	 * Modifica el tiempo de espera para peticiones HTTP, parametro opcional, por defecto
-	 * en 15 milisegundos
+	 * Sets the maximum duration of the request.
 	 *
-	 * Ejemplo:
-	 * <code>
-	 * <?php
-	 * $Request = new Request("https://myurl.io");
-	 * $Request->setTimeout(10);
-	 * print_r($Request);
-	 * ?>
-	 * </code>
+	 * ```php
+	 * $Request = new Request("https://api.example.com/status");
+	 * $Request->setTimeout(30);
+	 * ```
 	 *
-	 * @access public
-	 * @param $timeout
+	 * @param int $timeout Seconds.
+	 *
 	 * @return void
 	 */
 	public function setTimeout($timeout = 15) {
@@ -188,39 +173,29 @@ class Request implements _Request_{
 	}
 
 	/**
-	 * Proporciona el valor actual registrado para tiempo de espera en peticiones HTTP
+	 * Returns the maximum duration of the request.
 	 *
-	 * Ejemplo:
-	 * <code>
-	 * <?php
-	 * $Request = new Request("https://myurl.io");
-	 * $timeout = $Request->getTimeout();
-	 * print_r($timeout);
-	 * ?>
-	 * </code>
+	 * ```php
+	 * $Request = new Request("https://api.example.com/status");
+	 * echo $Request->getTimeout(); // 15
+	 * ```
 	 *
-	 * @access public
-	 * @return integer
+	 * @return int Seconds.
 	 */
 	public function getTimeout() {
 		return $this->timeout;
 	}
 
 	/**
-	 * Modifica el tiempo de conexion para peticiones HTTP, parametro opcional, por defecto
-	 * en 10 milisegundos
+	 * Sets the maximum time to connect.
 	 *
-	 * Ejemplo:
-	 * <code>
-	 * <?php
-	 * $Request = new Request("https://myurl.io");
-	 * $Request->setConnectTimeout(20);
-	 * print_r($Request);
-	 * ?>
-	 * </code>
+	 * ```php
+	 * $Request = new Request("https://api.example.com/status");
+	 * $Request->setConnectTimeout(5);
+	 * ```
 	 *
-	 * @access public
-	 * @param $connectTimeout
+	 * @param int $connectTimeout Seconds.
+	 *
 	 * @return void
 	 */
 	public function setConnectTimeout($connectTimeout = 10) {
@@ -228,38 +203,29 @@ class Request implements _Request_{
 	}
 
 	/**
-	 * Proporciona el valor actual registrado para tiempo de conexion en peticiones HTTP
+	 * Returns the maximum time to connect.
 	 *
-	 * Ejemplo:
-	 * <code>
-	 * <?php
-	 * $Request = new Request("https://myurl.io");
-	 * $connectTimeout = $Request->getConnectTimeout();
-	 * print_r($connectTimeout);
-	 * ?>
-	 * </code>
+	 * ```php
+	 * $Request = new Request("https://api.example.com/status");
+	 * echo $Request->getConnectTimeout(); // 10
+	 * ```
 	 *
-	 * @access public
-	 * @return integer
+	 * @return int Seconds.
 	 */
 	public function getConnectTimeout() {
 		return $this->connectTimeout;
 	}
 
 	/**
-	 * Modifica el tipo de petición HTTP (POST, GET, PUT, etc)
+	 * Sets the HTTP method.
 	 *
-	 * Ejemplo:
-	 * <code>
-	 * <?php
-	 * $Request = new Request("https://myurl.io");
+	 * ```php
+	 * $Request = new Request("https://api.example.com/status");
 	 * $Request->setRequestType("POST");
-	 * print_r($Request);
-	 * ?>
-	 * </code>
+	 * ```
 	 *
-	 * @access public
-	 * @param $type
+	 * @param string $type Method in uppercase, for example `GET` or `POST`.
+	 *
 	 * @return void
 	 */
 	public function setRequestType($type) {
@@ -267,20 +233,16 @@ class Request implements _Request_{
 	}
 
 	/**
-	 * Registra los valores que serán enviados en petición HTTP mediante Query-String
+	 * Sets the body sent with `POST`.
 	 *
-	 * Ejemplo:
-	 * <code>
-	 * <?php
-	 * $Request = new Request("https://myurl.io");
-	 * $_data = array("myvalue1"=>"1", "myvalue2"=>"2");
-	 * $Request->setPostFields($_data);
-	 * print_r($Request);
-	 * ?>
-	 * </code>
+	 * ```php
+	 * $Request = new Request("https://api.example.com/status");
+	 * $Request->setRequestType("POST");
+	 * $Request->setPostFields(["name" => "Juan"]);
+	 * ```
 	 *
-	 * @access public
-	 * @param $fields
+	 * @param array<string, mixed>|string $fields Fields or encoded body.
+	 *
 	 * @return void
 	 */
 	public function setPostFields($fields = array()) {
@@ -288,20 +250,15 @@ class Request implements _Request_{
 	}
 
 	/**
-	 * Registra los valores de cabecera en petición HTTP mediante un arreglo simple
+	 * Sets the request headers.
 	 *
-	 * Ejemplo:
-	 * <code>
-	 * <?php
-	 * $Request = new Request("https://myurl.io");
-	 * $_headers = array("Authorization: FFG12RGG432FKMM4422LL9");
-	 * $Request->setHeaders($_data);
-	 * print_r($Request);
-	 * ?>
-	 * </code>
+	 * ```php
+	 * $Request = new Request("https://api.example.com/status");
+	 * $Request->setHeaders(["Accept: application/json"]);
+	 * ```
 	 *
-	 * @access public
-	 * @param $fields
+	 * @param list<string> $fields Headers as `Name: value`.
+	 *
 	 * @return void
 	 */
 	public function setHeaders($fields = array()) {
@@ -309,121 +266,96 @@ class Request implements _Request_{
 	}
 
 	/**
-	 * Devuelve el body capturado como retorno a la petición HTTP ejecutada
+	 * Returns the body of the response.
 	 *
-	 * Ejemplo:
-	 * <code>
-	 * <?php
-	 * $Request = new Request("https://myurl.io");
+	 * ```php
+	 * $Request = new Request("https://api.example.com/status");
 	 * $Request->execute();
-	 * $response = $Request->getResponse();
-	 * print_r($response);
-	 * ?>
-	 * </code>
+	 * $body = $Request->getResponse();
+	 * ```
 	 *
-	 * @access public
-	 * @return string
+	 * @return string|null Body, or null before `execute()`.
 	 */
 	public function getResponse() {
 		return $this->responseBody;
 	}
 
 	/**
-	 * Devuelve la cabecera capturada como retorno a la petición HTTP ejecutada
+	 * Returns the headers of the response.
 	 *
-	 * Ejemplo:
-	 * <code>
-	 * <?php
-	 * $Request = new Request("https://myurl.io");
-	 * $header = $Request->getHeader();
-	 * print_r($header);
-	 * ?>
-	 * </code>
+	 * ```php
+	 * $Request = new Request("https://api.example.com/status");
+	 * $Request->execute();
+	 * $headers = $Request->getHeader();
+	 * ```
 	 *
-	 * @access public
-	 * @return string
+	 * @return string|null Raw headers, or null before `execute()`.
 	 */
 	public function getHeader() {
 		return $this->responseHeader;
 	}
 
 	/**
-	 * Proporciona el HTTP status enviado dentro del response recepcionado basado en codigos w3c
-	 * http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html
+	 * Returns the HTTP status of the response.
 	 *
-	 * Ejemplo:
-	 * <code>
-	 * <?php
-	 * $Request = new Request("https://myurl.io");
+	 * ```php
+	 * $Request = new Request("https://api.example.com/status");
 	 * $Request->execute();
-	 * $httpCode = $Request->getHttpCode();
-	 * print_r($httpCode);
-	 * ?>
-	 * </code>
+	 * if ($Request->getHttpCode() === 200) {
+	 *     // ok
+	 * }
+	 * ```
 	 *
-	 * @access public
-	 * @return integer
+	 * @return int|null Status code, or null before `execute()`.
 	 */
 	public function getHttpCode() {
 		return $this->httpCode;
 	}
 
 	/**
-	 * Devuelve el valor en milisegundos del tiempo que demora en ejecutar una petición HTTP
+	 * Returns how long the request took.
 	 *
-	 * Ejemplo:
-	 * <code>
-	 * <?php
-	 * $Request = new Request("https://myurl.io");
+	 * ```php
+	 * $Request = new Request("https://api.example.com/status");
 	 * $Request->execute();
-	 * $latency = $Request->getLatency();
-	 * print_r($latency);
-	 * ?>
-	 * </code>
+	 * echo $Request->getLatency(); // 120
+	 * ```
 	 *
-	 * @access public
-	 * @return integer
+	 * @return float|null Milliseconds, or null before `execute()`.
 	 */
 	public function getLatency() {
 		return $this->latency;
 	}
 
 	/**
-	 * Devuelve cualquier error sucedido durante la ejecución cURL de la petición HTTP
+	 * Returns the cURL error of the request.
 	 *
-	 * Ejemplo:
-	 * <code>
-	 * <?php
-	 * $Request = new Request("https://myurl.io");
+	 * ```php
+	 * $Request = new Request("https://api.example.com/status");
 	 * $Request->execute();
-	 * $latency = $Request->getError();
-	 * print_r($latency);
-	 * ?>
-	 * </code>
+	 * $error = $Request->getError();
+	 * ```
 	 *
-	 * @access public
-	 * @return integer
+	 * @return string|null Error message, an empty string when there was none, or null before `execute()`.
 	 */
 	public function getError() {
 		return $this->error;
 	}
 
 	/**
-	 * Verifica si la respuesta HTTP resultante de la petición corresponde a un valor 200 OK
+	 * Tells whether a successful response contains a text.
 	 *
-	 * Ejemplo:
-	 * <code>
-	 * <?php
-	 * $Request = new Request("https://myurl.io");
+	 * ```php
+	 * $Request = new Request("https://api.example.com/status");
 	 * $Request->execute();
-	 * $value = $Request->checkResponseForContent($Request->getResponse());
-	 * print_r($value);
-	 * ?>
-	 * </code>
+	 * $ok = $Request->checkResponseForContent("\"status\":\"up\"");
+	 * ```
 	 *
-	 * @access public
-	 * @param $content
-	 * @return boolean
+	 * @wraps strpos()
+	 *
+	 * @param string $content Text to search for.
+	 *
+	 * @return bool True when the status is 200 and the body contains the text.
 	 */
 	public function checkResponseForContent($content = '') {
 		if ($this->httpCode == 200 && !empty($this->responseBody)) {
@@ -435,18 +367,18 @@ class Request implements _Request_{
 	}
 
 	/**
-	 * Ejecuta una petición HTTP mediante una invocación cURL
+	 * Sends the request and stores the response.
 	 *
-	 * Ejemplo:
-	 * <code>
-	 * <?php
-	 * $Request = new Request("https://myurl.io");
+	 * Redirects are followed, up to five.
+	 *
+	 * ```php
+	 * $Request = new Request("https://api.example.com/status");
 	 * $Request->execute();
-	 * print_r($Request);
-	 * ?>
-	 * </code>
+	 * echo $Request->getHttpCode();
+	 * ```
 	 *
-	 * @access public
+	 * @wraps curl_exec()
+	 *
 	 * @return void
 	 */
 	public function execute() {
@@ -486,13 +418,12 @@ class Request implements _Request_{
 		curl_setopt($ch, CURLOPT_USERAGENT, $this->userAgent);
 		// Output the header in the response.
 		curl_setopt($ch, CURLOPT_HEADER, TRUE);
-		curl_setopt ($ch, CURLOPT_HTTPHEADER, $this->headers);
+		curl_setopt ($ch, CURLOPT_HTTPHEADER, (array)$this->headers);
 		$response = curl_exec($ch);
 		$error = curl_error($ch);
 		$http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
 		$header_size = curl_getinfo($ch, CURLINFO_HEADER_SIZE);
 		$time = curl_getinfo($ch, CURLINFO_TOTAL_TIME);
-		curl_close($ch);
 
 		// Set the header, response, error and http code.
 		$this->responseHeader = substr($response, 0, $header_size);
@@ -505,19 +436,21 @@ class Request implements _Request_{
 	}
 
 	/**
-	 * Devuelve método CRUD asociado a metodo de invocacion HTTP de REST dada una peticion en curso.
+	 * Returns the operation that the method of the incoming request represents.
 	 *
-	 * Ejemplo:
-	 * <code>
-	 * <?php
+	 * ```php
 	 * $Request = new Request();
-	 * $method = $Request->getRestfulMethod();
-	 * print_r($method);
-	 * ?>
-	 * </code>
+	 * switch ($Request->getRestfulMethod()) {
+	 *     case "get":
+	 *         // read
+	 *         break;
+	 *     case "set":
+	 *         // create
+	 *         break;
+	 * }
+	 * ```
 	 *
-	 * @access public
-	 * @return string
+	 * @return string `get` (GET), `set` (POST), `update` (PUT), `delete` (DELETE), or `error`.
 	 */
 	public function getRestfulMethod() {
 		$method = null;
@@ -549,19 +482,17 @@ class Request implements _Request_{
 	}
 
 	/**
-	 * Devuelve IP asociada a petición REQUEST invocada por cliente
+	 * Returns the address of the client of the incoming request.
 	 *
-	 * Ejemplo:
-	 * <code>
-	 * <?php
+	 * `X-Forwarded-For` and `Via` are used first when present. Both headers are set
+	 * by the client or a proxy and can be forged.
+	 *
+	 * ```php
 	 * $Request = new Request();
 	 * $ip = $Request->getIp();
-	 * print_r($method);
-	 * ?>
-	 * </code>
+	 * ```
 	 *
-	 * @access public
-	 * @return string
+	 * @return string Address, or `UNKNOWN`.
 	 */
 	public function getIp(){
 		if ( isset ( $_SERVER ['HTTP_X_FORWARDED_FOR'] ) ) {

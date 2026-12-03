@@ -1,17 +1,27 @@
 <?php
+/*
+ * This file is part of Whir: https://github.com/paalbarr/whir
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
 include_once(WHIR."/src/io_whirize/core/interface/class_Dispatcher.php");
 include_once(WHIR."/src/io_whirize/core/class_Whir.php");
 include_once(WHIR."/src/io_whirize/core/class_Filter.php");
 include_once(WHIR."/src/io_whirize/core/class_Onion.php");
 
 /**
- * Dispatcher
- * 
- * Clase que implementa la ejecución de actions y control de variables transferidas dentro del flujo de ejecución.
- *  
- * @license http://www.gnu.org/licenses/gpl.html GPL3
- * @author Pablo Albarran <palbarran@codeman.cl> 
- * @version 0.2
+ * Runs actions and carries values between requests.
+ *
+ * Actions are declared in `web-inf/action/dispatch_config.xml`. The Dispatcher
+ * loads the class of the requested action, runs the `entry` filter, the action
+ * method, and the `exit` filter, and then follows the forward of the action, if
+ * any. With `withOnion` set to `true`, Onion is consulted first.
+ *
+ * Values for the next request are kept in single-use slots in `$_SESSION`:
+ * `_error`, `_message`, and `_forward`. A `push` method stores a value and the
+ * matching `pop` method returns it and empties the slot.
+ *
+ * @api
  */
 class Dispatcher implements _Dispatcher_{
 	
@@ -22,8 +32,12 @@ class Dispatcher implements _Dispatcher_{
 	private $forward;
 	
     /**
- 	 * El contructor acepta como parametro opcional el path de ubicación para el archivo de configuración dispatch_config
-     */				
+	 * Creates the dispatcher.
+	 *
+	 * Creating a Dispatcher also creates a `Forward`, which resets the pending forward.
+	 *
+	 * @param string $repository Path of `dispatch_config.xml`.
+	 */
 	function __construct($repository="./web-inf/action/dispatch_config.xml"){
 		
 		$this->actionRepository = $repository;
@@ -33,24 +47,28 @@ class Dispatcher implements _Dispatcher_{
 		
 	}
 	
+	/**
+	 * Releases the dispatcher.
+	 */
 	function __destruct(){
 		return TRUE;
 	}
 
     /**
-     * Método que retorna el action por defecto configurado en dispatch_config
-     * 
-	 * Ejemplo:
-	 * <code>
-	 * <?php
+	 * Returns the `defaultAction` element of `dispatch_config.xml`.
+	 *
+	 * Action run when the request has no input.
+	 * Ends the script with a JSON error (`{"code":"1","message":…}`) when `dispatch_config.xml` does not exist.
+	 *
+	 * ```php
 	 * $Dispatcher = new Dispatcher();
-	 * print_r($Dispatcher->getDefaultAction());
-	 * ?>
-	 * </code>
-     * 
-     * @access public
-     * @return string
-     */		
+	 * echo $Dispatcher->getDefaultAction(); // home
+	 * ```
+	 *
+	 * @wraps simplexml_load_file()
+	 *
+	 * @return SimpleXMLElement Value of `<defaultAction>`; cast it with `(string)`.
+	 */
 	public function getDefaultAction(){
 		if ( file_exists ($this->getActionRepository()) ){
 			$XML_array = self::readXmlResource($this->getActionRepository());
@@ -64,19 +82,20 @@ class Dispatcher implements _Dispatcher_{
 	}
 	
     /**
-     * Método que retorna el mensaje de error configurado para ser entregado ante un error de autorización
-     * 
-	 * Ejemplo:
-	 * <code>
-	 * <?php
+	 * Returns the `authorizationError` element of `dispatch_config.xml`.
+	 *
+	 * Message stored in the `_error` slot when Onion denies an action.
+	 * Ends the script with a JSON error (`{"code":"1","message":…}`) when `dispatch_config.xml` does not exist.
+	 *
+	 * ```php
 	 * $Dispatcher = new Dispatcher();
-	 * print_r($Dispatcher->getAuthorizationError());
-	 * ?>
-	 * </code>
-     * 
-     * @access public
-     * @return string
-     */		
+	 * echo $Dispatcher->getAuthorizationError();
+	 * ```
+	 *
+	 * @wraps simplexml_load_file()
+	 *
+	 * @return SimpleXMLElement Value of `<authorizationError>`; cast it with `(string)`.
+	 */
 	public function getAuthorizationError(){
 		if ( file_exists ($this->getActionRepository()) ){
 			$XML_array = self::readXmlResource($this->getActionRepository());
@@ -90,19 +109,20 @@ class Dispatcher implements _Dispatcher_{
 	}
 	
     /**
-     * Método que retorna el action configurado para atender problemas de autorización
-     * 
-	 * Ejemplo:
-	 * <code>
-	 * <?php
+	 * Returns the `authorizationAction` element of `dispatch_config.xml`.
+	 *
+	 * Action run instead of one that Onion denies.
+	 * Ends the script with a JSON error (`{"code":"1","message":…}`) when `dispatch_config.xml` does not exist.
+	 *
+	 * ```php
 	 * $Dispatcher = new Dispatcher();
-	 * print_r($Dispatcher->getAuthorizationAction());
-	 * ?>
-	 * </code>
-     * 
-     * @access public
-     * @return string
-     */		
+	 * echo $Dispatcher->getAuthorizationAction(); // denied
+	 * ```
+	 *
+	 * @wraps simplexml_load_file()
+	 *
+	 * @return SimpleXMLElement Value of `<authorizationAction>`; cast it with `(string)`.
+	 */
 	public function getAuthorizationAction(){
 		if ( file_exists ($this->getActionRepository()) ){
 			$XML_array = self::readXmlResource($this->getActionRepository());
@@ -116,19 +136,20 @@ class Dispatcher implements _Dispatcher_{
 	}
 	
     /**
-     * Método que retorna el path relativo del formulario que implementa la atenticación de usuario
-     * 
-	 * Ejemplo:
-	 * <code>
-	 * <?php
+	 * Returns the `authenticationForm` element of `dispatch_config.xml`.
+	 *
+	 * Address the browser is sent to when Onion denies an action to the role `none`. Empty to disable.
+	 * Ends the script with a JSON error (`{"code":"1","message":…}`) when `dispatch_config.xml` does not exist.
+	 *
+	 * ```php
 	 * $Dispatcher = new Dispatcher();
-	 * print_r($Dispatcher->getAuthenticationForm());
-	 * ?>
-	 * </code>
-     * 
-     * @access public
-     * @return string
-     */		
+	 * echo $Dispatcher->getAuthenticationForm(); // ./login.html
+	 * ```
+	 *
+	 * @wraps simplexml_load_file()
+	 *
+	 * @return SimpleXMLElement Value of `<authenticationForm>`; cast it with `(string)`.
+	 */
 	public function getAuthenticationForm(){
 		if ( file_exists ($this->getActionRepository()) ){
 			$XML_array = self::readXmlResource($this->getActionRepository());
@@ -142,19 +163,20 @@ class Dispatcher implements _Dispatcher_{
 	}
 	
     /**
-     * Método que permita saber si la ejecución está subyugada al monitoreo de seguridad efectuado por Onion
-     * 
-	 * Ejemplo:
-	 * <code>
-	 * <?php
+	 * Returns the `withOnion` element of `dispatch_config.xml`.
+	 *
+	 * Whether actions are authorized by Onion: `true` or `false`.
+	 * Ends the script with a JSON error (`{"code":"1","message":…}`) when `dispatch_config.xml` does not exist.
+	 *
+	 * ```php
 	 * $Dispatcher = new Dispatcher();
-	 * print_r($Dispatcher->getWithOnion());
-	 * ?>
-	 * </code>
-     * 
-     * @access public
-     * @return string
-     */		
+	 * echo $Dispatcher->getWithOnion(); // true
+	 * ```
+	 *
+	 * @wraps simplexml_load_file()
+	 *
+	 * @return SimpleXMLElement Value of `<withOnion>`; cast it with `(string)`.
+	 */
 	public function getWithOnion(){
 		if ( file_exists ($this->getActionRepository()) ){
 			$XML_array = self::readXmlResource($this->getActionRepository());
@@ -168,100 +190,84 @@ class Dispatcher implements _Dispatcher_{
 	}		
 	
     /**
-     * Método que permite obtener el action contenido actualmente 
-     * 
-	 * Ejemplo:
-	 * <code>
-	 * <?php
+	 * Returns the id of the current action.
+	 *
+	 * ```php
 	 * $Dispatcher = new Dispatcher();
-	 * print_r($Dispatcher->getAction());
-	 * ?>
-	 * </code>
-     * 
-     * @access public
-     * @return string
-     */		
+	 * $Dispatcher->setAction("home");
+	 * echo $Dispatcher->getAction(); // home
+	 * ```
+	 *
+	 * @return string|null Action id.
+	 */
 	public function getAction(){
 		return $this->action;
 	}
 	
     /**
-     * Método que permite modificar el action contenido dentro del objeto actual
-     * 
-	 * Ejemplo:
-	 * <code>
-	 * <?php
+	 * Sets the id of the action to run.
+	 *
+	 * ```php
 	 * $Dispatcher = new Dispatcher();
-	 * $Dispatcher->setAction("login");
-	 * print_r($Dispatcher->getAction());
-	 * ?>
-	 * </code>
-     * 
-     * @access public
-     * @param $action
-     * @return void
-     */			
+	 * $Dispatcher->setAction("home");
+	 * ```
+	 *
+	 * @param string $action Action id declared in `dispatch_config.xml`.
+	 *
+	 * @return void
+	 */
 	public function setAction($action){
 		$this->action = $action;
 	}
 	
     /**
-     * Método que retorna el path actualmente configurado para acceder a dispatch_config
-     * 
-	 * Ejemplo:
-	 * <code>
-	 * <?php
+	 * Returns the path of the action configuration.
+	 *
+	 * ```php
 	 * $Dispatcher = new Dispatcher();
-	 * print_r($Dispatcher->getActionRepository());
-	 * ?>
-	 * </code>
-     * 
-     * @access public
-     * @return string
-     */			
+	 * echo $Dispatcher->getActionRepository(); // ./web-inf/action/dispatch_config.xml
+	 * ```
+	 *
+	 * @return string Path of `dispatch_config.xml`.
+	 */
 	public function getActionRepository(){
 		return $this->actionRepository;
 	}		
 	
     /**
-     * Método que modifica el repositorio de actions configurado
-     * 
-	 * Ejemplo:
-	 * <code>
-	 * <?php
+	 * Sets the path of the action configuration.
+	 *
+	 * ```php
 	 * $Dispatcher = new Dispatcher();
-	 * $Dispatcher->setActionRepository("./my/new/path");
-	 * print_r($Dispatcher->getActionRepository());
-	 * ?>
-	 * </code> 
-     * 
-     * @access public
-     * @param $repository
-     * @return void
-     */			
+	 * $Dispatcher->setActionRepository("./web-inf/action/dispatch_config.xml");
+	 * ```
+	 *
+	 * @param string $repository Path of `dispatch_config.xml`.
+	 *
+	 * @return void
+	 */
 	public function setActionRepository($repository){
 		$this->actionRepository = $repository;
 	}
 	
     /**
-     * Método que recolecta los valores enviados por metodos POST or GET incluyendolos en un unico array. Incluyendo el action
-     * ordenado a ser ejecutado.
-     * 
-	 * Ejemplo:
-	 * <code>
-	 * <?php
+	 * Collects `$_POST` and `$_GET` into one array.
+	 *
+	 * `$_GET` values replace `$_POST` values with the same name. When the request has
+	 * no input, the result holds only `action`, set to the default action, or to
+	 * `none` when there is no default action.
+	 *
+	 * ```php
 	 * $Dispatcher = new Dispatcher();
-	 * $__form = $Dispatcher->buildForm;
-	 * print_r($_form);
-	 * ?>
-	 * </code> 
-     * 
-     * @access public
-     * @return array
-     */			
+	 * $__form = $Dispatcher->buildForm();
+	 * $Dispatcher->setAction($__form["action"]);
+	 * ```
+	 *
+	 * @return array<string, mixed> Input of the request.
+	 */
 	public function buildForm(){
 		
-		$__form = null;
+		$__form = array();
 		
 		if(count($_POST) > 0){
 			foreach($_POST as $key => $value){
@@ -290,23 +296,19 @@ class Dispatcher implements _Dispatcher_{
 	}
 
     /**
-     * Método que evalua y retorna si existe el repositorio de actions configurado.
-     * 
-	 * Ejemplo:
-	 * <code>
-	 * <?php
+	 * Tells whether the action configuration file exists.
+	 *
+	 * ```php
 	 * $Dispatcher = new Dispatcher();
-	 * if($Dispatcher->existActionSet()){
-	 * 	echo "Existe!";
-	 * }els{
-	 * 	echo "No existe!";
+	 * if (!$Dispatcher->existActionSet()) {
+	 *     // dispatch_config.xml is missing
 	 * }
-	 * ?>
-	 * </code> 
-     * 
-     * @access public
-     * @return boolean
-     */		
+	 * ```
+	 *
+	 * @wraps is_file()
+	 *
+	 * @return bool True when the file exists.
+	 */
 	public function existActionSet(){
 		if(is_file(self::getActionRepository())){
 			return TRUE;
@@ -317,22 +319,17 @@ class Dispatcher implements _Dispatcher_{
 	}
 	
     /**
-     * Método que ordena la ejecución de un action determinado, internamente encapsula el llamado a 
-     * filtrado de seguridad mediante Onion.
-     * 
-	 * Ejemplo:
-	 * <code>
-	 * <?php
+	 * Runs the current action, with or without Onion according to `withOnion`.
+	 *
+	 * ```php
 	 * $Dispatcher = new Dispatcher();
 	 * $__form = $Dispatcher->buildForm();
 	 * $Dispatcher->setAction($__form["action"]);
 	 * $Dispatcher->execute();
-	 * ?>
-	 * </code> 
-     * 
-     * @access public
-     * @return void
-     */	
+	 * ```
+	 *
+	 * @return void
+	 */
 	public function execute(){
 		if($this->getWithOnion() == "true"){
 			$this->executeWithOnion();
@@ -342,21 +339,18 @@ class Dispatcher implements _Dispatcher_{
 	}
 
     /**
-     * Método que obtiene toda la información configurada para un action id
-     * 
-	 * Ejemplo:
-	 * <code>
-	 * <?php
+	 * Returns the declaration of an action.
+	 *
+	 * ```php
 	 * $Dispatcher = new Dispatcher();
-	 * $__form = $Dispatcher->buildForm();
-	 * echo "<pre>";
-	 * print_r($Dispatcher->getActionById($__form["action"]));
-	 * ?>
-	 * </code> 
-     * 
-     * @access public
-     * @return array
-     */		
+	 * $action = $Dispatcher->getActionById("home");
+	 * echo $action["className"]; // HomeForm
+	 * ```
+	 *
+	 * @param string $actionId Action id.
+	 *
+	 * @return array<string, string>|null Keys `id`, `class`, `className`, `method`, `forward`, and `alias`; null when the action is not declared.
+	 */
 	public function getActionById($actionId){
 		$a_data = null;	
 		$a_data_tmp = null;	
@@ -382,39 +376,31 @@ class Dispatcher implements _Dispatcher_{
 	}
 	
     /**
-     * Método que permite escribir información de un error de aplicación en session
-     * 
-	 * Ejemplo:
-	 * <code>
-	 * <?php
+	 * Stores a value in the `_error` slot for the next request.
+	 *
+	 * ```php
 	 * $Dispatcher = new Dispatcher();
-	 * $error = "Archivo no válido";
-	 * $Dispatcher->pushError($error);
-	 * ?>
-	 * </code> 
-     * 
-     * @access public
-     * @return void
-     */		
+	 * $Dispatcher->pushError("Invalid e-mail address.");
+	 * ```
+	 *
+	 * @param mixed $error Value to store.
+	 *
+	 * @return void
+	 */
 	public function pushError($error){
 		$_SESSION["_error"]=$error;			
 	}
 
     /**
-     * Método que permite obtener la información de un error de aplicación almacenado en session. El uso de este metodo quita la información almacenada.
-     * 
-	 * Ejemplo:
-	 * <code>
-	 * <?php
+	 * Returns the value of the `_error` slot and empties it.
+	 *
+	 * ```php
 	 * $Dispatcher = new Dispatcher();
 	 * $error = $Dispatcher->popError();
-	 * echo $error;
-	 * ?>
-	 * </code> 
-     * 
-     * @access public
-     * @return object
-     */		
+	 * ```
+	 *
+	 * @return mixed Stored value, or an empty string when the slot is empty.
+	 */
 	public function popError(){		
 		if(isset($_SESSION["_error"])){
 			$error = $_SESSION["_error"];
@@ -426,39 +412,31 @@ class Dispatcher implements _Dispatcher_{
 	}
 
     /**
-     * Método que permite escribir información de un mensaje usuario de aplicación en session
-     * 
-	 * Ejemplo:
-	 * <code>
-	 * <?php
+	 * Stores a value in the `_message` slot for the next request.
+	 *
+	 * ```php
 	 * $Dispatcher = new Dispatcher();
-	 * $message = "Cliente creado correctamente";
-	 * $Dispatcher->pushMessage($message);
-	 * ?>
-	 * </code> 
-     * 
-     * @access public
-     * @return void
-     */		
+	 * $Dispatcher->pushMessage("Saved.");
+	 * ```
+	 *
+	 * @param mixed $message Value to store.
+	 *
+	 * @return void
+	 */
 	public function pushMessage($message){
 		$_SESSION["_message"]=$message;			
 	}
 
     /**
-     * Método que permite obtener la información de un mensaje usuario de aplicación almacenado en session. El uso de este metodo quita la información almacenada.
-     * 
-	 * Ejemplo:
-	 * <code>
-	 * <?php
+	 * Returns the value of the `_message` slot and empties it.
+	 *
+	 * ```php
 	 * $Dispatcher = new Dispatcher();
 	 * $message = $Dispatcher->popMessage();
-	 * echo $message;
-	 * ?>
-	 * </code> 
-     * 
-     * @access public
-     * @return object
-     */		
+	 * ```
+	 *
+	 * @return mixed Stored value, or an empty string when the slot is empty.
+	 */
 	public function popMessage(){
 		if(isset($_SESSION["_message"])){
 			$message = $_SESSION["_message"];
@@ -470,39 +448,34 @@ class Dispatcher implements _Dispatcher_{
 	}
 	
     /**
-     * Método que permite escribir información anexa al forward normal ya configurado por dispatch_config
-     * 
-	 * Ejemplo:
-	 * <code>
-	 * <?php
+	 * Stores a query string to append to the forward redirect.
+	 *
+	 * When the current action declares a `forward`, a non-empty value turns the
+	 * forward into a redirect to `./?action=<forward><value>`.
+	 *
+	 * ```php
 	 * $Dispatcher = new Dispatcher();
-	 * $forward = "&id=1#detail";
-	 * $Dispatcher->pushForward($forward);
-	 * ?>
-	 * </code> 
-     * 
-     * @access public
-     * @return void
-     */		
+	 * $Dispatcher->pushForward("&id=7"); // redirects to ./?action=<forward>&id=7
+	 * ```
+	 *
+	 * @param string $forward Query string, starting with `&`.
+	 *
+	 * @return void
+	 */
 	public function pushForward($forward){
 		$_SESSION["_forward"]=$forward;			
 	}
 	
     /**
-     * Método que permite obtener la información anexa al forward en ejecución. El uso de este metodo quita la información almacenada.
-     * 
-	 * Ejemplo:
-	 * <code>
-	 * <?php
+	 * Returns the value of the `_forward` slot and empties it.
+	 *
+	 * ```php
 	 * $Dispatcher = new Dispatcher();
 	 * $forward = $Dispatcher->popForward();
-	 * echo $forward;
-	 * ?>
-	 * </code> 
-     * 
-     * @access public
-     * @return object
-     */		
+	 * ```
+	 *
+	 * @return mixed Stored value, or an empty string when the slot is empty.
+	 */
 	public function popForward(){
 		if(isset($_SESSION["_forward"])){
 			$forward = $_SESSION["_forward"];
@@ -513,6 +486,17 @@ class Dispatcher implements _Dispatcher_{
 		return $forward;		
 	}	
 			
+	/**
+	 * Runs the current action without authorization.
+	 *
+	 * Runs the `entry` filter, the action method, and the `exit` filter. Then it
+	 * follows the forward: a redirect when `_forward` holds a query string, otherwise
+	 * the forwarded action runs in the same request.
+	 *
+	 * @wraps header()
+	 *
+	 * @return void
+	 */
 	private function executeWithoutOnion(){
 		$__action = self::generateStructure(self::getActionRepository());
 		$Whir = new Whir();
@@ -543,6 +527,18 @@ class Dispatcher implements _Dispatcher_{
 		}			
 	}
 
+	/**
+	 * Runs the current action after asking Onion.
+	 *
+	 * When Onion denies the action, the role `none` is sent to the authentication
+	 * form, if one is declared; any other role gets the authorization action instead,
+	 * with the authorization error in the `_error` slot. Then it runs as
+	 * `executeWithoutOnion()` does.
+	 *
+	 * @wraps header()
+	 *
+	 * @return void
+	 */
 	private function executeWithOnion(){
 		$Onion = new Onion();
 		$__answer = $Onion->isNotExecute(self::getAction());
@@ -582,6 +578,16 @@ class Dispatcher implements _Dispatcher_{
 		}					
 	}		
 	
+	/**
+	 * Returns the declaration of the current action.
+	 *
+	 * Ends the script with a JSON error when the configuration file does not exist
+	 * or the action is not declared.
+	 *
+	 * @param string $xmlActionPath Path of `dispatch_config.xml`.
+	 *
+	 * @return array<string, string> Keys `id`, `class`, `className`, `method`, `forward`, and `alias`.
+	 */
 	private function generateStructure($xmlActionPath){
 		$a_form = null;
 		if(self::existActionSet($xmlActionPath)){
@@ -601,6 +607,13 @@ class Dispatcher implements _Dispatcher_{
 		}			
 	}
 	
+	/**
+	 * Replaces the forward of an action with the pending `Forward`, if any.
+	 *
+	 * @param array<string, string> $__action Action declaration.
+	 *
+	 * @return array<string, string> Action declaration with its final `forward`.
+	 */
 	private function getForward($__action){
 
 		if($this->forward->get() != ""){
@@ -611,6 +624,15 @@ class Dispatcher implements _Dispatcher_{
 			return $__action;
 		}
 		
+	/**
+	 * Loads an XML file.
+	 *
+	 * @wraps simplexml_load_file()
+	 *
+	 * @param string $path Path of the XML file.
+	 *
+	 * @return SimpleXMLElement|false Parsed document, or false on failure.
+	 */
 	private function readXmlResource($path){
 		$xml = simplexml_load_file($path);
 		return $xml;			

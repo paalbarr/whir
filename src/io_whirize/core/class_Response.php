@@ -1,22 +1,23 @@
 <?php
+/*
+ * This file is part of Whir: https://github.com/paalbarr/whir
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
 include_once (WHIR."/src/io_whirize/core/interface/class_Response.php");
 
 /**
- * Response
- * 
- * Simple implementación de Response mediante texto, enmascara la ejecución <echo> del contenido almacenado 
- * en atributo $response.
- *  
- * @license http://www.gnu.org/licenses/gpl.html GPL3
- * @author Pablo Albarran <palbarran@codeman.cl>  
- * @version 0.2
+ * Holds the content an action sends to the client.
+ *
+ * @api
  */
 class Response implements _Response_ {
 	private $response;
 
 	/**
-	 * El contructor acepta como parametro un valor cualquiera, tratado como texto, que se asignará al atributo $response. 
-	 * Parametro de caracterer opcional.
+	 * Creates the response with an optional body.
+	 *
+	 * @param mixed $response Initial body.
 	 */
 	function __construct($response = "") {
 
@@ -25,64 +26,54 @@ class Response implements _Response_ {
 		return TRUE;
 	}
 
+	/**
+	 * Releases the response.
+	 */
 	function __destruct() {
 		return TRUE;
 	}
 
 	/**
-	 * Retorna el valor dispuesto en el objeto Response
-	 * 
-	 * Ejemplo:
-	 * <code>
-	 * <?php
-	 * $Response = new Response("Hello World!");
-	 * $response = $Response->getResponse();
-	 * print_r($response);
-	 * ?>
-	 * </code>
-	 * 
-	 * @access public
-	 * @return string	  
+	 * Returns the body.
+	 *
+	 * ```php
+	 * $Response = new Response("Hello");
+	 * echo $Response->get(); // Hello
+	 * ```
+	 *
+	 * @return mixed Body.
 	 */
 	public function get() {
 		return $this->response;
 	}
 
 	/**
-	 * Modificar valor almacenado en objeto Response.
-	 * 
-	 * Ejemplo:
-	 * <code>
-	 * <?php
-	 * $Response = new Response("Hello World!");
-	 * $Response->set($Response->get()." and Girls!");
-	 * $response = $Response->get();
-	 * print_r($response);
-	 * ?>
-	 * </code>
-	 * 
-	 * @access public
-	 * @param $response
-	 * @return void	  
+	 * Sets the body.
+	 *
+	 * ```php
+	 * $Response = new Response();
+	 * $Response->set(json_encode(["ok" => true]));
+	 * ```
+	 *
+	 * @param mixed $response Body.
+	 *
+	 * @return void
 	 */
 	public function set($response) {
 		$this->response = $response;
 	}
 
 	/**
-	 * Ejecuta response hacia browser.
-	 * 
-	 * Ejemplo:
-	 * <code>
-	 * <?php
-	 * $Response = new Response("Hello World!");
-	 * $Response->set($Response->get()." and Girls!");
+	 * Writes the body to the output.
+	 *
+	 * ```php
+	 * $Response = new Response("Hello");
 	 * $Response->pull();
-	 * ?>
-	 * </code>
-	 * 
-	 * @access public
-	 * @return void	  
+	 * ```
+	 *
+	 * @wraps echo
+	 *
+	 * @return void
 	 */
 	public function pull() {
 		echo $this->response;

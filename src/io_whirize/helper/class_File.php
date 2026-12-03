@@ -1,18 +1,35 @@
 <?php
+/*
+ * This file is part of Whir: https://github.com/paalbarr/whir
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+/*
+ * This file is part of Whir: https://github.com/paalbarr/whir
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+/*
+ * This file is part of Whir: https://github.com/paalbarr/whir
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
 
 /**
- * File. This class has method for manage of files.
+ * Reads and writes a text file.
  *
- * @license http://www.gnu.org/licenses/gpl.html GPL3
- * @author Pablo Albarran <palbarran@codeman.cl>
- * @version 0.2
+ * @api
  */
 class File {
 	private $fileName;
+	private $filePath;
 	private $fileText;
 	
 	/**
-	 * El constructor posee 2 parámetros de entrada, path de ubicación de archivo y contenido, este ultimo opcional.
+	 * Creates a handle for a file.
+	 *
+	 * @param string $f_path Path of the file.
+	 * @param string $f_text Text to write with `createFile()` or `saveFile()`.
 	 */
 	function __construct($f_path, $f_text = "") {
 		$this->filePath = $f_path;
@@ -21,65 +38,58 @@ class File {
 		return TRUE;
 	}
 	
+	/**
+	 * Releases the handle.
+	 */
 	function __destruct() {
 		return TRUE;
 	}
 	
 	/**
-	 * Método que permite modificar el path registrado para el archivo.
+	 * Sets the path of the file.
 	 *
-	 * Ejemplo:
-	 * <code>
-	 * <?php
-	 * $File = new File();
-	 * $File->setFilePath("/my/path/file.txt");
-	 * print_r($File);
-	 * ?>
-	 * </code>
+	 * ```php
+	 * $File = new File("./web-inf/notes.txt");
+	 * $File->setFilePath("./web-inf/other.txt");
+	 * ```
 	 *
-	 * @access public
-	 * @param $f_path
+	 * @param string $f_path Path.
+	 *
 	 * @return void
-	 */	
+	 */
 	public function setFilePath($f_path) {
 		$this->filePath = $f_path;
 	}
 	
 	/**
-	 * Método que permite modificar el contenido del archivo de trabajo.
+	 * Sets the text to write.
 	 *
-	 * Ejemplo:
-	 * <code>
-	 * <?php
-	 * $File = new File();
-	 * $File->setFileText("this is my content");
-	 * print_r($File);
-	 * ?>
-	 * </code>
+	 * ```php
+	 * $File = new File("./web-inf/notes.txt");
+	 * $File->setFileText("Hello\n");
+	 * ```
 	 *
-	 * @access public
-	 * @param $f_text
+	 * @param string $f_text Text.
+	 *
 	 * @return void
-	 */	
+	 */
 	public function setFileText($f_text) {
 		$this->fileText = $f_text;
 	}
 	
 	/**
-	 * Método que crea el archivo registrado en los atributos del objeto, valida su existencia realizando la apertura como w+ o r+ segun corresponda.
+	 * Writes the text to the file, creating it when it does not exist.
 	 *
-	 * Ejemplo:
-	 * <code>
-	 * <?php
-	 * $File = new File();
-	 * $File->setFileText("this is my content");
+	 * ```php
+	 * $File = new File("./web-inf/notes.txt");
+	 * $File->setFileText("Hello\n");
 	 * $File->createFile();
-	 * ?>
-	 * </code>
+	 * ```
 	 *
-	 * @access public
-	 * @return bolean
-	 */	
+	 * @wraps fopen(), fwrite()
+	 *
+	 * @return bool True when written.
+	 */
 	public function createFile() {
 		if (! file_exists ( $this->filePath )) {
 			$fp = fopen ( $this->filePath, 'w+' );
@@ -92,21 +102,17 @@ class File {
 	}
 	
 	/**
-	 * Método que lee y retorna el contenido del archivo registrado en los atributos del objeto.
-	 * ATENCION: Si archivo no es cargado retorna FALSE, corroborar valor de retorno mediante operador '==='
+	 * Returns the content of the file.
 	 *
-	 * Ejemplo:
-	 * <code>
-	 * <?php
-	 * $File = new File("/my/path/file.txt");
-	 * $data = $File->readFile();
-	 * print_r($data);
-	 * ?>
-	 * </code>
+	 * ```php
+	 * $File = new File("./web-inf/notes.txt");
+	 * $text = $File->readFile();
+	 * ```
 	 *
-	 * @access public
-	 * @return string
-	 */	
+	 * @wraps fgets()
+	 *
+	 * @return string|false|null Content; null when the file is empty; false when it does not exist.
+	 */
 	public function readFile() {
 		$texto = null;
 		if (file_exists ( $this->filePath )) {
@@ -122,21 +128,19 @@ class File {
 	}
 	
 	/**
-	 * Método que lee y retorna un arreglo con el contenido del archivo registrado en los atributos del objeto.
-	 * ATENCION: Si archivo no es cargado retorna FALSE, corroborar valor de retorno mediante operador '==='
+	 * Returns the lines of the file.
 	 *
-	 * Ejemplo:
-	 * <code>
-	 * <?php
-	 * $File = new File("/my/path/file.txt");
-	 * $_data = $File->readFileToArray();
-	 * print_r($_data);
-	 * ?>
-	 * </code>
+	 * ```php
+	 * $File = new File("./web-inf/notes.txt");
+	 * foreach ($File->readFileToArray() as $line) {
+	 *     echo $line;
+	 * }
+	 * ```
 	 *
-	 * @access public
-	 * @return array
-	 */	
+	 * @wraps fgets()
+	 *
+	 * @return list<string>|false Lines, with their line endings; false when the file does not exist.
+	 */
 	public function readFileToArray() {
 		$texto = null;
 		if (file_exists ( $this->filePath )) {
@@ -152,20 +156,21 @@ class File {
 	}
 	
 	/**
-	 * Método que almacena la información registrada en el atributo $fileText en modalidad 'r+'
+	 * Writes the text at the beginning of an existing file.
 	 *
-	 * Ejemplo:
-	 * <code>
-	 * <?php
-	 * $File = new File("/my/path/file.txt");
-	 * $File->setFileText("Hello folks!");
+	 * The file is not truncated: when the new text is shorter, the rest of the old
+	 * content remains.
+	 *
+	 * ```php
+	 * $File = new File("./web-inf/notes.txt");
+	 * $File->setFileText("Hello\n");
 	 * $File->saveFile();
-	 * ?>
-	 * </code>
+	 * ```
 	 *
-	 * @access public
-	 * @return boolean
-	 */	
+	 * @wraps fopen(), fwrite()
+	 *
+	 * @return bool Always true.
+	 */
 	public function saveFile() {
 		$fp = fopen ( $this->filePath, 'r+' );
 		fwrite ( $fp, $this->fileText );
@@ -174,40 +179,38 @@ class File {
 	}
 	
 	/**
-	 * Elimina el archivo a partir del path registrado en el objeto por atributo $filePath.
+	 * Deletes the file.
 	 *
-	 * Ejemplo:
-	 * <code>
-	 * <?php
-	 * $File = new File("/my/path/file.txt");
+	 * ```php
+	 * $File = new File("./web-inf/notes.txt");
 	 * $File->deleteFile();
-	 * ?>
-	 * </code>
+	 * ```
 	 *
-	 * @access public
-	 * @return boolean
-	 */	
+	 * @wraps unlink()
+	 *
+	 * @return bool True when deleted.
+	 */
 	public function deleteFile() {
 		return unlink ($this->filePath);
 	}
 	
 	/**
-	 * Busca un contenido dentro del archivo de trabajo 
+	 * Tells whether the file has a line equal to a text.
 	 *
-	 * Ejemplo:
-	 * <code>
-	 * <?php
-	 * $File = new File("/my/path/file.txt");
-	 * print_r($File->find("hello"));
-	 * ?>
-	 * </code>
+	 * ```php
+	 * $File = new File("./web-inf/notes.txt");
+	 * $found = $File->find("Hello\n");
+	 * ```
 	 *
-	 * @access public
-	 * @return boolean
-	 */	
+	 * @wraps file(), in_array()
+	 *
+	 * @param string $myText Whole line, including its line ending.
+	 *
+	 * @return bool True when a line matches.
+	 */
 	public function find($myText) {
 		$a_file = file($this->filePath);
-		if (in_array ($a_file, $myText)) {
+		if (in_array ($myText, $a_file)) {
 			return TRUE;
 		} else {
 			return FALSE;
@@ -215,19 +218,20 @@ class File {
 	}
 	
 	/**
-	 * Reemplaza contenido dentro del archivo de trabajo 
+	 * Replaces a text in every line and writes the result to the file.
 	 *
-	 * Ejemplo:
-	 * <code>
-	 * <?php
-	 * $File = new File("/my/path/file.txt");
-	 * print_r($File->replace("hello", "hi"));
-	 * ?>
-	 * </code>
+	 * ```php
+	 * $File = new File("./web-inf/notes.txt");
+	 * $File->replace("Hello", "Bye");
+	 * ```
 	 *
-	 * @access public
-	 * @return boolean
-	 */	
+	 * @wraps str_replace()
+	 *
+	 * @param string $text        Text to search for.
+	 * @param string $forThisText Replacement.
+	 *
+	 * @return bool Result of `saveFile()`.
+	 */
 	public function replace($text, $forThisText) {
 		$texto = null;
 		
