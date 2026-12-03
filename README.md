@@ -1,16 +1,22 @@
 # Whir
 
-[![Version](https://img.shields.io/badge/version-0.5-blue)](#)
-[![PHP](https://img.shields.io/badge/php-8.2%20%7C%208.3%20%7C%208.4%20%7C%208.5-777BB4?logo=php&logoColor=white)](docs/SPECS.md#111-php-support-policy)
-[![License](https://img.shields.io/badge/license-Apache--2.0-green)](LICENSE)
-[![Status](https://img.shields.io/badge/status-in%20development-orange)](#)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](CODE_OF_CONDUCT.md)
+[![Version](https://img.shields.io/github/v/tag/paalbarr/whir?sort=semver&label=version)](https://github.com/paalbarr/whir/tags)
+[![PHP](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fpaalbarr%2Fwhir%2Fmain%2Fcomposer.json&query=%24.require.php&label=php&color=777BB4&logo=php&logoColor=white)](https://github.com/paalbarr/whir/blob/main/composer.json)
+[![License](https://img.shields.io/github/license/paalbarr/whir)](https://github.com/paalbarr/whir/blob/main/LICENSE)
+[![Last commit](https://img.shields.io/github/last-commit/paalbarr/whir)](https://github.com/paalbarr/whir/commits/main)
+[![Issues](https://img.shields.io/github/issues/paalbarr/whir)](https://github.com/paalbarr/whir/issues)
 
 **A native PHP framework for web capabilities, REST APIs, and MCP integration.**
 
 Whir gives a static site dynamic behavior, serves APIs to other systems, and exposes the same actions to AI agents through the Model Context Protocol, with one pipeline for authorization, filtering, and validation. Its core has no Composer dependencies: when PHP already provides a capability, Whir wraps it in a method.
 
-**[Documentation](docs/DOCUMENTATION.md)** · **[Specification](docs/SPECS.md)** · **[Coding Standards](docs/DEVELOPMENT.md)** · **[Architecture](docs/ARCHITECTURE.md)** · **[Installation](docs/ARCHITECTURE.md#11-installation-by-environment)** · **[Security](SECURITY.md)** · **[Code of Conduct](CODE_OF_CONDUCT.md)** · **[License](LICENSE)**
+## [Documentation](https://github.com/paalbarr/whir/blob/main/docs/DOCUMENTATION.md)
+
+- **[Specification](https://github.com/paalbarr/whir/blob/main/docs/SPECS.md)** — what Whir is and the rules it follows: scopes, request lifecycle, configuration, Onion, data contract, MCP, and release.
+- **[Development](https://github.com/paalbarr/whir/blob/main/docs/DEVELOPMENT.md)** — coding rules specific to Whir: native and portable code, nomenclature, and API documentation.
+- **[Architecture](https://github.com/paalbarr/whir/blob/main/docs/ARCHITECTURE.md)** — how Whir is laid out, how a call flows through it, and how to install it on each platform.
+
+Installing Whir is basically copying its directory to the server and letting the web server write to `web-inf/cache/`. Whir does not protect its own directories: for each platform, see [Detailed installation](https://github.com/paalbarr/whir/blob/main/docs/ARCHITECTURE.md#11-installation-by-environment).
 
 > **Status:** under development. The public API is not stable until 1.0. The code in this repository is still the original 0.5 design (XML configuration, `io_whirize` classes), running on PHP 8.2–8.5; the documentation describes the architecture the next releases implement.
 
@@ -66,21 +72,6 @@ final class ContactoForm
 - PHP: the oldest branch that still receives security fixes, or later ([WHR-001 §11.1](docs/SPECS.md#111-php-support-policy))
 - Extensions: `curl`, `mbstring` (plus the ones bundled with PHP); `openssl` for RS256
 - Optional: Composer, only for plugins or MCP support
-
-## Installation
-
-Copy the directory to the server and grant the web server user write permission on `web-inf/cache/`.
-
-> ⚠️ **Whir does not protect its own directories.** `web-inf/`, `src/`, `app/`, `bin/`, and `vendor/` must not be reachable from the web. Configure your server or container as described in [WHR-003 §11](docs/ARCHITECTURE.md#11-installation-by-environment) and run [its check](docs/ARCHITECTURE.md#117-check) before going live.
-
-## Documentation
-
-| Document | Content |
-|---|---|
-| [WHR-001 — Architecture Specification](docs/SPECS.md) | What Whir is and the rules it follows: scopes, lifecycle, configuration, Onion, data contract, MCP, release |
-| [WHR-002 — Coding Standards](docs/DEVELOPMENT.md) | Coding rules specific to Whir: native and portable code, nomenclature, API documentation |
-| [WHR-003 — Architecture Model Explained](docs/ARCHITECTURE.md) | How Whir is laid out and how a call flows; installation for each environment |
-| [API reference](docs/DOCUMENTATION.md) | Every public class and method, generated from the source code |
 
 ## Community
 
